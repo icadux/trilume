@@ -14,7 +14,7 @@ ACERTO = dict(r=100, g=100, b=100, pureza=0, brilho=100)
 COLS, LINS = 5, 3  # o mapa do gabinete; lugar = coluna, linha e quantas colunas ocupa
 PADRAO = dict(ligado=True, continuo=False, luzes=[dict(SAIDA, nome=f'Saída {i + 1}', lugar=[i % COLS, i // COLS, 1]) for i in range(8)] + [dict(SAIDA, nome='Placa e memórias', lugar=[3, 1, 1])],
               tela=dict(midia=None, brilho=80, giro=0, ajuste='preencher'), perfis={}, salvo=None, efeitos=list(efeitos.VISIVEIS),
-              acerto={p: dict(ACERTO) for p in pecas.PARTES})
+              acerto={p + x: dict(ACERTO) for p in pecas.PARTES for x in ('', '_claro')})
 trava = threading.RLock(); parar = threading.Event()
 estado = dict(luzes='conectando', tela='conectando', asus='conectando', importando=0, erro='')
 cores_tela = np.full((8, 3), 60, np.float32); identificar = [None, 0, False]; prova = {}; quadro_atual = [None]
@@ -213,7 +213,7 @@ def laco_asus():
         if jeito and jeito[0] == '#': c = rgb(jeito)
         if e != 'apagado': e = jeito if jeito in ('respirar', 'arco') else 'fixa'
         if not lig or e == 'apagado': c = (0, 0, 0); e = 'fixa'
-        f = l['brilho'] / 100; q = (e if e in ('respirar', 'arco') else 'fixa', tuple((p, pecas.acertar([x * f for x in c], ac[p]) if e != 'arco' else (min(255, 255 * f * ac[p]['brilho'] / 100), 0, 0)) for p in pecas.PARTES), l['vel'])
+        f = l['brilho'] / 100; q = (e if e in ('respirar', 'arco') else 'fixa', tuple((p, pecas.acertar([x * f for x in c], ac[p], ac[p + '_claro']) if e != 'arco' else (min(255, 255 * f * ac[p]['brilho'] / 100), 0, 0)) for p in pecas.PARTES), l['vel'])
         t = time.time(); z = t * efeitos.ritmo(l['vel'])
         vivo[8] = np.clip(efeitos.pintar(dict(efeito='ciclo' if q[0] == 'arco' else q[0], cor='#%02x%02x%02x' % tuple(c), cor2='#000000', brilho=l['brilho'], inverter=False), z, cores_tela, 20), 0, 255)
         if q != pedido: pedido = q; quando = t; falhas = 0

@@ -113,10 +113,11 @@ def _onda(tipo, slot, mx, mn, freq):
             f'<balance>0</balance><start>0</start><velocity>0</velocity><isCycle>0</isCycle><bindToSlot><slot key="{slot}"/></bindToSlot><customized/></wave>')
 
 PARTES = ('placa', 'memoria', 'fita')
-def acertar(rgb, a):
+def acertar(rgb, a, claro=None):
     """compensa o LED de cada parte: tira a mistura (pureza), pesa vermelho/verde/azul e o brilho, sem mudar o tom ao passar do limite"""
     m = max(rgb)
     if not m: return (0.0, 0.0, 0.0)
+    if claro: s = 1 - min(rgb) / m; a = {k: claro[k] * (1 - s) + a[k] * s for k in a}  # branco e tons claros tem o proprio acerto
     c = [(x / m) ** (1 + a['pureza'] / 50) * m * a[k] / 100 * a['brilho'] / 100 for x, k in zip(rgb, 'rgb')]
     return tuple(round(x * min(1, 255 / max(max(c), 1)), 2) for x in c)
 

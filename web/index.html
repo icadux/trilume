@@ -46,7 +46,7 @@ dialog{background:var(--p);color:var(--t);border:1px solid var(--l);border-radiu
 .pe{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
 #dEf{width:840px;max-width:94vw}#dEf[open]{display:flex;flex-direction:column}#todos{overflow-y:auto;min-height:0;padding:2px}#todos h3{font-size:13px;font-weight:600;color:var(--s);margin:14px 0 7px}
 .gr{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.gr .ef[aria-pressed=false] canvas{opacity:.35}.gr .ef[aria-pressed=false]{color:var(--s)}
-#dSa{width:470px}#dSa p{color:var(--s);font-size:13px;margin:0 0 6px}#ac{border-top:1px solid var(--l);margin-top:14px;padding-top:12px}
+#dSa,#dAc{width:470px}#dSa p,#dAc p{color:var(--s);font-size:13px;margin:0 0 6px}
 body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset:12px;border:2px dashed var(--t);border-radius:18px;background:#000b;display:grid;place-items:center;font-size:21px}
 [hidden]{display:none!important}
 @media(max-width:900px){body{overflow:auto;height:auto}main{display:block}section{margin-bottom:12px}#midias{max-height:260px}#dir{display:block}#efeitos{grid-template-columns:repeat(3,1fr)}.gr{grid-template-columns:repeat(3,1fr)}}
@@ -73,8 +73,8 @@ body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset
 <dialog id="dSa" aria-label="Ajustar saída"><h2 id="saT"></h2><div class="linha"><label for="nome">Nome</label><input type="text" id="nome" maxlength="30" style="grid-column:2/4"></div>
 <div id="lq"><div class="linha"><label for="leds">Luzes</label><div class="op" style="align-items:center"><input type="number" id="leds" min="1" max="126"><button id="piscar">Piscar para achar</button></div></div><p>Mude o número até a luz vermelha ficar na última luz da peça.</p><label class="sw"><input type="checkbox" id="inv">Inverter o sentido</label></div>
 <div class="linha"><span>Largura</span><div class="op" id="larg"></div></div>
-<div id="ac"><h2>Acertar a cor</h2><p>Compare com as outras luzes e mexa até ficar igual. Vale para todas as cores.</p><div class="op" id="acp" style="margin-bottom:6px"></div><div id="acs"></div><button id="acn" class="leve">Voltar esta parte ao normal</button></div>
 <div class="pe"><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
+<dialog id="dAc" aria-label="Acertar a cor"><h2>Acertar a cor da placa e das memórias</h2><p>Compare com as outras luzes e mexa até ficar igual.</p><div class="op" id="acp" style="margin-bottom:7px"></div><div class="op" id="act" style="margin-bottom:8px"></div><div id="acs"></div><div class="pe"><button id="acn" class="leve" style="margin-right:auto">Voltar ao normal</button><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
 <script>
 const $=i=>document.getElementById(i),PAL=['#ff2020','#ff6a00','#ffc400','#30ff40','#00ffd0','#00b4ff','#2040ff','#7800ff','#ff1890','#ffffff'],TODAS=[0,1,2,3,4,5,6,7,8];
 let S,sel=new Set(TODAS),mexendo=0,fila={},qual='cor',EF={},ordem=[];
@@ -84,7 +84,7 @@ async function post(u,d){try{const r=await fetch(u,{method:'POST',headers:{'X-Pa
 function depois(k,f){mexendo=Date.now();clearTimeout(fila[k]);fila[k]=setTimeout(()=>{delete fila[k];f().catch(()=>{})},60)}
 function perguntar(t,ok,campo){return new Promise(r=>{const d=$('dlg');$('dt').textContent=t;$('dok').textContent=ok;$('dn').hidden=!campo;$('dn').value='';d.returnValue='';d.onclose=()=>r(d.returnValue?(campo?$('dn').value.trim():true):null);d.showModal()})}
 $('dn').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('dok').click()}};
-let pend={};function luz(m){const a=[...sel];a.forEach(i=>Object.assign(S.cfg.luzes[i],m));Object.assign(pend,m);depois('luz',()=>{const x=pend;pend={};return post('/api/luz',{alvos:a,muda:x})});luzes()}
+let pend={};function luz(m){const a=[...sel],k=a.join();a.forEach(i=>Object.assign(S.cfg.luzes[i],m));pend[k]={...pend[k],...m};depois('luz'+k,()=>{const x=pend[k];delete pend[k];return post('/api/luz',{alvos:a,muda:x})});luzes()}
 function tela(m){Object.assign(S.cfg.tela,m);depois('tela'+Object.keys(m)[0],()=>post('/api/tela',m));telas()}
 function botoes(cx,itens,atual,f){cx.replaceChildren(...itens.map(([v,t])=>{const b=el('button',{textContent:t,onclick:()=>f(v)});aperta(b,v==atual);return b}))}
 function val(i,v){const e=$(i);if(document.activeElement!=e||e.type=='range')e.value=v}
@@ -95,7 +95,7 @@ function deHs(h,s){return'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.roun
 const roda=$('roda');function daRoda(e){const r=roda.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;luz({[qual]:deHs((Math.atan2(x,-y)*180/Math.PI+360)%360,Math.min(1,Math.hypot(x,y)/(r.width/2-6)))})}
 roda.onpointerdown=e=>{roda.setPointerCapture(e.pointerId);daRoda(e)};roda.onpointermove=e=>{if(roda.hasPointerCapture(e.pointerId))daRoda(e)};
 roda.onkeydown=e=>{let[h,s]=hs(prim()[qual]);const k={ArrowRight:[5,0],ArrowLeft:[-5,0],ArrowUp:[0,.05],ArrowDown:[0,-.05]}[e.key];if(!k)return;e.preventDefault();luz({[qual]:deHs((h+k[0]+360)%360,Math.max(0,Math.min(1,s+k[1])))})};
-$('qual').append(...[['cor','Cor'],['cor2','Segunda cor']].map(([k,t])=>el('button',{id:'q_'+k,onclick:()=>{qual=k;luzes()}},el('i'),t)),el('input',{type:'text',id:'hex',maxLength:7,spellcheck:false,ariaLabel:'Código da cor'}));
+$('qual').append(...[['cor','Cor'],['cor2','Segunda cor']].map(([k,t])=>el('button',{id:'q_'+k,onclick:()=>{qual=k;luzes()}},el('i'),t)),el('button',{id:'ace',textContent:'Acertar a cor'}),el('input',{type:'text',id:'hex',maxLength:7,spellcheck:false,ariaLabel:'Código da cor'}));
 $('hex').onchange=e=>{const v='#'+e.target.value.replace('#','').trim();if(/^#[0-9a-f]{6}$/i.test(v))luz({[qual]:v.toLowerCase()});else{aviso('Use um código como #00B4FF');luzes()}};
 $('pal').append(...PAL.map(c=>{const b=el('button',{onclick:()=>luz({[qual]:c}),ariaLabel:'Cor '+c});b.style.background=c;b.dataset.c=c;return b}));
 
@@ -112,7 +112,7 @@ function luzes(){const L=S.cfg.luzes,p=prim(),n=sel.size,E=EF[p.efeito],A=$('alv
  const v=S.cfg.efeitos.includes(p.efeito)?S.cfg.efeitos:[...S.cfg.efeitos,p.efeito],F=$('efeitos'),k=v.join();if(F.k!=k){F.k=k;F.replaceChildren(...v.map(e=>cartao(e,x=>luz({efeito:x}))));desenhar()}
  F.querySelectorAll('.ef').forEach(b=>aperta(b,b.dataset.e==p.efeito));amostras();
  const an=!['fixa','degrade','tela','apagado'].includes(p.efeito);$('nota').textContent=sel.has(8)&&an&&!E.asus?'placa e memórias ficam em cor fixa neste':sel.has(8)&&E.asus&&an&&!['respirar','ciclo'].includes(p.efeito)?'placa e memórias acompanham de um jeito mais simples':'';$('nota').hidden=!$('nota').textContent;
- if(E.cores<2)qual='cor';$('cores').hidden=roda.hidden=!E.cores;$('sCor').classList.toggle('sem',!E.cores);$('q_cor2').hidden=E.cores<2;const c=p[qual],[h,s]=hs(c),R=67*s,a=h*Math.PI/180,b=roda.children[0];
+ if(E.cores<2)qual='cor';$('cores').hidden=roda.hidden=!E.cores;$('sCor').classList.toggle('sem',!E.cores);$('q_cor2').hidden=E.cores<2;$('ace').hidden=!sel.has(8);const c=p[qual],[h,s]=hs(c),R=67*s,a=h*Math.PI/180,b=roda.children[0];
  b.style.left=73+Math.sin(a)*R+'px';b.style.top=73-Math.cos(a)*R+'px';b.style.background=c;roda.setAttribute('aria-valuenow',Math.round(h));roda.setAttribute('aria-valuetext',c);
  ['cor','cor2'].forEach(k=>{$('q_'+k).children[0].style.background=p[k];aperta($('q_'+k),k==qual&&E.cores>1)});val('hex',c);$('pal').querySelectorAll('button').forEach(b=>aperta(b,b.dataset.c==c));
  $('lv').hidden=['fixa','degrade','apagado'].includes(p.efeito);val('lb',p.brilho);$('lbo').textContent=p.brilho+'%';val('ve',p.vel);$('veo').textContent=p.vel+'%';
@@ -131,7 +131,7 @@ function arrastar(b,i){let p;b.onpointerdown=e=>{if(!org||e.button)return;b.setP
  b.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!org||!k)return;e.preventDefault();const l=S.cfg.luzes[i].lugar;por(i,l[0]+k[0],l[1]+k[1],l[2])}}
 $('org').onclick=()=>{org=!org;$('alvos').classList.toggle('org',org);$('org').textContent=org?'Pronto':'Organizar';if(org)aviso('Arraste cada peça para o lugar dela. Clique para piscar.');luzes()};
 $('aT').onclick=()=>{sel=new Set(TODAS);luzes()};$('cont').onchange=e=>{S.cfg.continuo=e.target.checked;mexendo=Date.now();post('/api/continuo',{v:e.target.checked}).catch(()=>{})};
-function ajuste(){const p=prim(),pl=sel.has(8);$('saT').textContent=p.nome;val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter;$('lq').hidden=pl;botoes($('larg'),[[1,'1 lugar'],[2,'2 lugares'],[3,'3 lugares']],p.lugar[2],w=>por(Math.min(...sel),Math.min(p.lugar[0],5-w),p.lugar[1],w));$('ac').hidden=!pl;if(pl)acertos()}
+function ajuste(){const p=prim(),pl=sel.has(8);$('saT').textContent=p.nome;val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter;$('lq').hidden=pl;botoes($('larg'),[[1,'1 lugar'],[2,'2 lugares'],[3,'3 lugares']],p.lugar[2],w=>por(Math.min(...sel),Math.min(p.lugar[0],5-w),p.lugar[1],w))}
 $('ajs').onclick=()=>{ajuste();$('nome').value=prim().nome;$('leds').value=prim().leds;$('dSa').showModal()};
 
 // ---- escolher efeitos
@@ -141,11 +141,12 @@ function mostrar(v){S.cfg.efeitos=ordem.filter(e=>v.includes(e));depois('ef',()=
 $('esc').onclick=()=>{todos();$('dEf').showModal();desenhar()};$('tPad').onclick=()=>mostrar(S.padrao);$('tTod').onclick=()=>mostrar(ordem);
 
 // ---- acerto de cor
-const AC=[['r','Vermelho',200],['g','Verde',200],['b','Azul',200],['pureza','Pureza',100],['brilho','Brilho',200]];let parte='memoria',pa={};
-function acerto(m){const p=parte;Object.assign(S.cfg.acerto[p],m);pa[p]={...pa[p],...m};depois('ac'+p,()=>{const x=pa[p];delete pa[p];return post('/api/acerto',{parte:p,muda:x})});acertos()}
-function acertos(){const a=S.cfg.acerto[parte],X=$('acs');botoes($('acp'),[['memoria','Memórias'],['placa','Placa-mãe'],['fita','Fita da placa']],parte,v=>{parte=v;acertos()});
+const AC=[['r','Vermelho',200],['g','Verde',200],['b','Azul',200],['pureza','Pureza',100],['brilho','Brilho',200]];let parte='memoria',tom='',pa={};
+function acerto(m){const p=parte+tom;Object.assign(S.cfg.acerto[p],m);pa[p]={...pa[p],...m};depois('ac'+p,()=>{const x=pa[p];delete pa[p];return post('/api/acerto',{parte:p,muda:x})});acertos()}
+function acertos(){const a=S.cfg.acerto[parte+tom],X=$('acs');botoes($('acp'),[['memoria','Memórias'],['placa','Placa-mãe'],['fita','Fita da placa']],parte,v=>{parte=v;acertos()});botoes($('act'),[['','Cores fortes'],['_claro','Branco e tons claros']],tom,v=>{tom=v;acertos()});
  if(!X.children.length)AC.forEach(([k,t,mx])=>{const i=el('input',{type:'range',id:'ac_'+k,min:0,max:mx,oninput:()=>acerto({[k]:+i.value})}),l=el('label',{textContent:t});l.htmlFor=i.id;X.append(el('div',{className:'linha'},l,i,el('output',{id:'aco_'+k})))});
- AC.forEach(([k])=>{val('ac_'+k,a[k]);$('aco_'+k).textContent=a[k]+'%'})}
+ AC.forEach(([k])=>{val('ac_'+k,a[k]);$('aco_'+k).textContent=a[k]+'%'});$('ac_pureza').parentNode.hidden=!!tom}
+$('ace').onclick=()=>{tom=hs(S.cfg.luzes[8].cor)[1]<.5?'_claro':'';acertos();$('dAc').showModal()};
 
 // ---- tela
 function telas(){const t=S.cfg.tela;val('tb',t.brilho);$('tbo').textContent=t.brilho+'%';botoes($('giro'),[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']],t.giro,v=>tela({giro:v}));botoes($('ajuste'),[['preencher','Preencher'],['caber','Inteira']],t.ajuste,v=>tela({ajuste:v}));guardado();
