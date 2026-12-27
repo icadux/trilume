@@ -16,7 +16,7 @@ PADRAO = dict(ligado=True, luzes=[dict(SAIDA, nome=f'Saída {i + 1}') for i in r
               acerto={p: dict(ACERTO) for p in pecas.PARTES})
 trava = threading.RLock(); parar = threading.Event()
 estado = dict(luzes='conectando', tela='conectando', asus='conectando', importando=0, erro='')
-cores_tela = np.full((8, 3), 60, np.float32); identificar = [None, 0]; quadro_atual = [None]
+cores_tela = np.full((8, 3), 60, np.float32); identificar = [None, 0, False]; quadro_atual = [None]
 
 def log(*a):
     try:
@@ -179,7 +179,9 @@ def laco_luzes():
             if juntas: fase[:] = fase[0]
             for i, l in enumerate(ls):
                 if ligado: alvo[i, :l['leds']] = efeitos.pintar(l, fase[i], cores_tela)
-                if identificar[0] == i and ini < identificar[1]: alvo[i, :l['leds']] = 200 if int(ini * 4) % 2 else 0
+                if identificar[0] == i and ini < identificar[1] and identificar[2]:
+                    alvo[i] = 0; alvo[i, :l['leds']] = 45; alvo[i, l['leds'] - 1] = (255, 0, 0)  # regua: a ultima luz em vermelho
+                elif identificar[0] == i and ini < identificar[1]: alvo[i, :l['leds']] = 200 if int(ini * 4) % 2 else 0
                 elif identificar[0] is not None and ini < identificar[1]: alvo[i] = 0
             suave += (alvo - suave) * .45
             for i, l in enumerate(ls): vivo[i] = np.clip(suave[i, (MOSTRA * (l['leds'] - 1)).astype(int)], 0, 255)
@@ -317,7 +319,7 @@ class Web(BaseHTTPRequestHandler):
                 elif u == '/api/acerto': mudar_acerto(cfg['acerto'][d['parte']], d['muda'])
                 elif u == '/api/tela': mudar_tela(d)
                 elif u == '/api/ligado': cfg['ligado'] = bool(d['v'])
-                elif u == '/api/identificar': identificar[:] = [num(d['i'], 0, 7), time.time() + 3]
+                elif u == '/api/identificar': identificar[:] = [num(d['i'], 0, 7), time.time() + (0 if d.get('fim') else 60 if d.get('regua') else 3), bool(d.get('regua'))]
                 elif u == '/api/efeitos': cfg['efeitos'] = [e for e in efeitos.LISTA if e in d['v']]
                 elif u == '/api/salvar': cfg['salvo'] = foto()
                 elif u == '/api/salvo/usar': aplicar()
