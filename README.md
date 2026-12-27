@@ -2,13 +2,15 @@
 
 <img src="web/trilume.png" width="120" alt="Ícone do Trilume">
 
-Um programa só para as luzes e a tela do PC, no lugar de três:
+Um programa só para as luzes e a tela do PC, no lugar de três. Feito para Windows 11, com a janela em português.
 
-| Peça | Antes | Como o Trilume fala com ela |
+| Peça | Programa de fábrica | Como o Trilume fala com ela |
 |---|---|---|
 | Controladora de LED Nollie8 | NollieRGB | direto, por USB |
-| Tela do water cooler (4", 480x480) | R5ync | direto, pela porta serial USB |
+| Tela de water cooler (480x480) | R5ync | direto, pela porta serial USB |
 | Placa-mãe ASUS, memórias e fita | Armoury Crate | pelo serviço de luz da ASUS (AURA Service) |
+
+Não precisa ter as três. A que faltar aparece como desconectada e as outras funcionam.
 
 ## O que faz
 
@@ -20,36 +22,70 @@ Um programa só para as luzes e a tela do PC, no lugar de três:
 - Salvar, "Meu visual" e perfis com nome.
 - Ícone perto do relógio e início junto com o Windows.
 
-## O que precisa
+## Serve no meu PC?
 
-- Windows 11, Python 3.12, `pip install numpy pillow` e o `ffmpeg` no PATH.
-- Microsoft Edge, usado para desenhar a janela.
-- O AURA Service instalado. O aplicativo Armoury Crate não precisa.
-- NollieRGB e R5ync fechados: cada peça aceita um programa por vez.
+Confira o código USB no Gerenciador de Dispositivos (Propriedades → Detalhes → IDs de hardware):
 
-## Como abrir
+| Peça | Código |
+|---|---|
+| Nollie8 | `VID_16D5` e `PID_2A08` |
+| Tela do water cooler | `VID_33C3` e `PID_7791` |
+| ASUS | o AURA Service precisa estar instalado |
 
-```powershell
-pythonw painel.py
-```
+Outros modelos de controladora e de tela não são reconhecidos.
 
-`--inicio` abre sem mostrar a janela. As configurações e as imagens ficam na pasta `dados`, que não vai para o repositório.
+## Como instalar
+
+1. Instale o [Python 3.12](https://www.python.org/downloads/) e o [ffmpeg](https://ffmpeg.org/download.html), com o `ffmpeg` no PATH. O ffmpeg é usado para GIF e vídeo.
+2. Baixe este projeto em **Code → Download ZIP** e extraia em uma pasta fixa.
+3. Nessa pasta, instale o que falta:
+
+   ```powershell
+   pip install -r requirements.txt
+   ```
+
+4. Feche o NollieRGB e o R5ync. Cada peça aceita um programa por vez.
+5. Abra:
+
+   ```powershell
+   pythonw painel.py
+   ```
+
+Na primeira vez ele cria um atalho no menu Iniciar. A janela usa o Microsoft Edge; sem ele, abre no navegador padrão.
+
+### Primeiros ajustes
+
+- **Quantidade de LEDs:** cada saída começa com 126. Coloque o número certo de cada uma.
+- **Peças ASUS:** antes de abrir o Trilume pela primeira vez, aplique um efeito qualquer em todas as peças pelo Armoury Crate. O Trilume lê dali a lista das suas peças e guarda em `modelo-asus.xml`. Se trocar de placa ou de memória, apague esse arquivo e repita.
+
+## Seus dados
+
+Tudo fica no seu PC, na pasta `dados`: configurações, imagens e o registro de erros. A janela só atende o próprio computador, em `127.0.0.1:47815`, e o Trilume não envia nada para a internet.
 
 ## Arquivos
 
-- `painel.py`: programa principal, efeitos, mídia, perfis e a janela em `127.0.0.1:47815`.
+- `painel.py`: programa principal, mídia, perfis e a janela.
 - `efeitos.py`: os efeitos de luz.
 - `pecas.py`: conversa com a controladora, a tela e a ASUS.
 - `bandeja.py`: ícone perto do relógio.
 - `janela.py`: põe o ícone do Trilume na janela.
 - `asus.ps1`: entrega o roteiro de luz ao serviço da ASUS.
-- `modelo-asus.xml`: lista das peças ASUS deste PC. Em outro PC, troque pelo `LastScript.xml` de lá.
 - `web/`: a janela e o ícone (`icone.py` desenha o ícone).
+
+`python painel.py --inicio` abre sem mostrar a janela.
 
 ## Limites
 
-- Feito e testado em um PC só: TUF GAMING B550M-PLUS, 4 memórias ADATA, Nollie8 e tela TXW818-ST7701S.
+- Testado em um PC só: placa TUF GAMING B550M-PLUS, memórias ADATA, Nollie8 e tela TXW818-ST7701S. Em outras peças ASUS deve funcionar, mas ninguém testou ainda.
 - A cor da placa e das memórias leva cerca de 1 segundo para mudar.
 - Não mexe em firmware.
 
+Não funcionou no seu? Abra uma [issue](https://github.com/icadux/trilume/issues) com o modelo das peças e o arquivo `dados\painel.log`. Antes de enviar, veja se não há nada seu nele, como nomes de arquivos.
+
+## Licença e créditos
+
+Software livre, sob a [GNU GPL, versão 3](LICENSE). Você pode usar, mudar e distribuir, mantendo a mesma licença. Vem sem garantia.
+
 O protocolo da Nollie8 foi aprendido com o projeto [OpenRGB](https://openrgb.org).
+
+Projeto independente, sem ligação com ASUS, Nollie, R5ync ou Microsoft.

@@ -1,4 +1,4 @@
-# so entra o que esta liberado aqui: imagens, configuracoes e copias da ASUS ficam no PC
+# so entra o que esta liberado aqui: imagens, configuracoes, a lista de pecas (modelo-asus.xml) e copias da ASUS ficam no PC
 /*
 !/.gitignore
 !/README.md
@@ -8,6 +8,7 @@
 !/janela.py
 !/efeitos.py
 !/asus.ps1
-!/modelo-asus.xml
+!/requirements.txt
+!/LICENSE
 !/web/
 __pycache__/

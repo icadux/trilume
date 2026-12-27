@@ -1,6 +1,6 @@
 """Fala com as tres pecas: Nollie8 (USB HID), tela do water cooler (serial) e servico de luz da ASUS.
 So usa comandos de uso diario. Nada de firmware, numero de serie ou reinicio."""
-import ctypes as C, ctypes.wintypes as W, json, os, subprocess, time, winreg
+import ctypes as C, ctypes.wintypes as W, json, os, shutil, subprocess, time, winreg
 AQUI = os.path.dirname(os.path.abspath(__file__))
 SEM_JANELA = 0x08000000
 k = C.WinDLL('kernel32', use_last_error=True)
@@ -132,8 +132,12 @@ def asus_roteiro(efeito, cores, vel):
         if efeito == 'arco': ondas += _onda('SawtoothWave', 'HUE', 1, 0, round(.03 + .4 * vel, 3)); sat = 1
         return (f'<effect key="{n}"><viewportTransform><rotate><x>0</x><y>0</y><angle>0</angle></rotate><balance>0</balance><method key="point"/></viewportTransform>'
                 f'<waveList>{ondas}</waveList><initColor><hue>{h:.6f}</hue><saturation>{sat:.6f}</saturation><lightness>{l:.6f}</lightness><alpha>1</alpha></initColor></effect>')
-    x = open(MODELO, encoding='utf8').read()
-    vp = re.search(r'<viewport>\s*<group.*?</viewport>\s*(?=<effectList>)', x, re.S)[0].replace('MusicStatic_SingleEff', 'Painel')
+    if not os.path.exists(MODELO): shutil.copyfile(ROTEIRO, MODELO)  # primeira vez: a lista de pecas vem do ultimo efeito aplicado neste PC
+    with open(MODELO, encoding='utf8') as f: x = f.read()
+    vp = re.search(r'<viewport>\s*<group.*?</viewport>\s*(?=<effectList>)', x, re.S)
+    if not vp: raise OSError('modelo-asus.xml sem a lista de peças')
+    vp = vp[0].replace('MusicStatic_SingleEff', 'Painel'); outros = iter(range(1000, 9999))
+    vp = re.sub(r'<group key="(?!Painel)[^"]*"', lambda _: f'<group key="Painel{next(outros)}"', vp)
     grupos = [(n, _parte(re.search(r'<type>([^<]+)', g)[1])) for n, g in re.findall(r'<group key="([^"]+)"(.*?)</group>', vp, re.S)]; nomes = [n for n, _ in grupos]
     fila = ''.join(f'<effect key="{n}"><viewport>{n}</viewport><trigger>OneTime</trigger><delay>0</delay><duration>-1</duration><layer>0</layer></effect>' for n in nomes)
     lista = ''.join(item(n, cores[p]) for n, p in grupos)
