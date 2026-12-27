@@ -1,0 +1,11 @@
+# so entra o que esta liberado aqui: imagens, configuracoes e copias da ASUS ficam no PC
+/*
+!/.gitignore
+!/README.md
+!/painel.py
+!/pecas.py
+!/bandeja.py
+!/asus.ps1
+!/modelo-asus.xml
+!/web/
+__pycache__/
