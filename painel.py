@@ -11,12 +11,13 @@ PORTA = 47815; LADO = 480; FPS = 24; MAX_S = 60
 os.makedirs(MIDIA, exist_ok=True)
 SAIDA = dict(leds=126, efeito='fixa', cor='#7800ff', cor2='#00b4ff', brilho=80, vel=35, inverter=False)
 ACERTO = dict(r=100, g=100, b=100, pureza=0, brilho=100)
-PADRAO = dict(ligado=True, luzes=[dict(SAIDA, nome=f'Saída {i + 1}') for i in range(8)] + [dict(SAIDA, nome='Placa e memórias')],
+COLS, LINS = 5, 3  # o mapa do gabinete; lugar = coluna, linha e quantas colunas ocupa
+PADRAO = dict(ligado=True, continuo=False, luzes=[dict(SAIDA, nome=f'Saída {i + 1}', lugar=[i % COLS, i // COLS, 1]) for i in range(8)] + [dict(SAIDA, nome='Placa e memórias', lugar=[3, 1, 1])],
               tela=dict(midia=None, brilho=80, giro=0, ajuste='preencher'), perfis={}, salvo=None, efeitos=list(efeitos.VISIVEIS),
               acerto={p: dict(ACERTO) for p in pecas.PARTES})
 trava = threading.RLock(); parar = threading.Event()
 estado = dict(luzes='conectando', tela='conectando', asus='conectando', importando=0, erro='')
-cores_tela = np.full((8, 3), 60, np.float32); identificar = [None, 0, False]; quadro_atual = [None]
+cores_tela = np.full((8, 3), 60, np.float32); identificar = [None, 0, False]; prova = {}; quadro_atual = [None]
 
 def log(*a):
     try:
@@ -27,7 +28,7 @@ def carregar():
     c = copy.deepcopy(PADRAO)
     try:
         with open(CFG, encoding='utf8') as f: s = json.load(f)
-        c['ligado'] = bool(s['ligado']); c['tela'].update(s['tela']); c['perfis'] = s['perfis']; c['salvo'] = s.get('salvo'); c['efeitos'] = [e for e in s.get('efeitos', c['efeitos']) if e in efeitos.LISTA]
+        c['ligado'] = bool(s['ligado']); c['continuo'] = bool(s.get('continuo')); c['tela'].update(s['tela']); c['perfis'] = s['perfis']; c['salvo'] = s.get('salvo'); c['efeitos'] = [e for e in s.get('efeitos', c['efeitos']) if e in efeitos.LISTA]
         for a, b in zip(c['luzes'], s['luzes']): a.update(b)
         for p, a in s.get('acerto', {}).items(): mudar_acerto(c['acerto'][p], a)
     except FileNotFoundError: pass
@@ -51,6 +52,7 @@ def mudar_luz(l, d):
         elif c in ('brilho', 'vel'): l[c] = num(v, 0, 100)
         elif c == 'leds': l[c] = num(v, 1, 126)
         elif c == 'inverter': l[c] = bool(v)
+        elif c == 'lugar': w = num(v[2], 1, 3); l[c] = [num(v[0], 0, COLS - w), num(v[1], 0, LINS - 1), w]
         elif c == 'nome': l[c] = str(v).strip()[:30] or l[c]
 def mudar_acerto(a, d):
     for c, v in d.items():
@@ -172,17 +174,22 @@ def laco_luzes():
                 try: nol = pecas.Nollie(); estado['luzes'] = 'ok'; cheio = 0; log('controladora ok')
                 except OSError: estado['luzes'] = 'desconectada'; espera = ini + 4
             if nol is None or briga: parar.wait(.5); continue
-            with trava: ls = copy.deepcopy(cfg['luzes'][:8]); ligado = cfg['ligado']
+            with trava: ls = copy.deepcopy(cfg['luzes'][:8]); ligado = cfg['ligado']; cont = cfg['continuo']
             alvo = np.zeros((8, 126, 3), np.float32); passo = min(ini - antes, .2); antes = ini
             juntas = len({(l['efeito'], l['vel']) for l in ls}) == 1
             for i, l in enumerate(ls): fase[i] += passo * efeitos.ritmo(l['vel'])
             if juntas: fase[:] = fase[0]
+            de, ate = min(l['lugar'][0] for l in ls), max(l['lugar'][0] + l['lugar'][2] for l in ls)
             for i, l in enumerate(ls):
-                if ligado: alvo[i, :l['leds']] = efeitos.pintar(l, fase[i], cores_tela)
+                p = l['lugar']; trecho = ((p[0] - de) / (ate - de), (p[0] + p[2] - de) / (ate - de)) if cont else (0, 1)
+                if ligado: alvo[i, :l['leds']] = efeitos.pintar(l, fase[i], cores_tela, None, trecho)
                 if identificar[0] == i and ini < identificar[1] and identificar[2]:
                     alvo[i] = 0; alvo[i, :l['leds']] = 45; alvo[i, l['leds'] - 1] = (255, 0, 0)  # regua: a ultima luz em vermelho
                 elif identificar[0] == i and ini < identificar[1]: alvo[i, :l['leds']] = 200 if int(ini * 4) % 2 else 0
                 elif identificar[0] is not None and ini < identificar[1]: alvo[i] = 0
+            for i, ps in list(prova.items()) if ini >= identificar[1] else ():  # padrao de contagem: pedacos [inicio, fim, cor] em cada saida
+                alvo[i] = 0
+                for a, b, c in ps: alvo[i, a:b] = rgb(c)
             suave += (alvo - suave) * .45
             for i, l in enumerate(ls): vivo[i] = np.clip(suave[i, (MOSTRA * (l['leds'] - 1)).astype(int)], 0, 255)
             tudo = ini - cheio > 1
@@ -238,7 +245,7 @@ def aplicar(nome=None):
     with trava:
         p = cfg['salvo'] if nome is None else cfg['perfis'][nome]
         if not p: raise ValueError('você ainda não salvou nada')
-        for a, b in zip(cfg['luzes'], p['luzes']): mudar_luz(a, {x: y for x, y in b.items() if x not in ('nome', 'leds', 'inverter')})
+        for a, b in zip(cfg['luzes'], p['luzes']): mudar_luz(a, {x: y for x, y in b.items() if x not in ('nome', 'leds', 'inverter', 'lugar')})
         mudar_tela(p['tela']); cfg['ligado'] = True; sujo[0] = 1
 
 R5 = os.path.join(os.environ.get('APPDATA', ''), 'R5ync', 'media')
@@ -318,9 +325,13 @@ class Web(BaseHTTPRequestHandler):
                     for i in d['alvos']: mudar_luz(cfg['luzes'][num(i, 0, 8)], d['muda'])
                 elif u == '/api/acerto': mudar_acerto(cfg['acerto'][d['parte']], d['muda'])
                 elif u == '/api/tela': mudar_tela(d)
+                elif u == '/api/continuo': cfg['continuo'] = bool(d['v'])
+                elif u == '/api/mapa':
+                    for i, p in d.items(): mudar_luz(cfg['luzes'][num(i, 0, 8)], {'lugar': p})
                 elif u == '/api/ligado': cfg['ligado'] = bool(d['v'])
                 elif u == '/api/identificar': identificar[:] = [num(d['i'], 0, 7), time.time() + (0 if d.get('fim') else 60 if d.get('regua') else 3), bool(d.get('regua'))]
                 elif u == '/api/efeitos': cfg['efeitos'] = [e for e in efeitos.LISTA if e in d['v']]
+                elif u == '/api/prova': novo = {num(i, 0, 7): [(num(a, 0, 126), num(b, 0, 126), cor_ok(c)) for a, b, c in ps] for i, ps in d.items()}; prova.clear(); prova.update(novo)
                 elif u == '/api/salvar': cfg['salvo'] = foto()
                 elif u == '/api/salvo/usar': aplicar()
                 elif u == '/api/perfil/salvar':

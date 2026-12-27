@@ -13,6 +13,7 @@ Um programa só para as luzes e a tela do PC, no lugar de três:
 ## O que faz
 
 - 43 efeitos de luz (básicos, movimento, arco-íris e climas), em todas as luzes ou em cada saída. Você escolhe quais aparecem na tela.
+- Mapa do gabinete: arraste cada peça para o lugar em que ela está, sem depender da ordem dos cabos. O efeito pode atravessar o PC de uma peça para a outra.
 - Roda de cores, amostras animadas de cada efeito e prévia ao vivo da tela e das luzes.
 - Foto, GIF ou vídeo de até 60 segundos na tela do water cooler, com brilho e rotação.
 - "Acertar a cor": compensa a diferença dos LEDs da memória, da placa e da fita.

@@ -27,11 +27,12 @@ input[type=range]{width:100%;accent-color:var(--t);height:20px;margin:0}
 .cx{position:relative}.cx .x{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border-radius:50%;background:#000b;opacity:0;line-height:1}.cx:hover .x,.cx .x:focus-visible{opacity:1}
 #mais{aspect-ratio:1;border:1.5px dashed #4a525b;background:none;color:var(--s);border-radius:11px;padding:0;font-size:22px}
 canvas{display:block;width:100%;border-radius:5px;background:#000}
-#alvos{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.alvo{text-align:left;padding:7px 10px 8px;min-width:0}.alvo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}.alvo canvas{height:6px}
+#alvos{display:grid;grid-template-columns:repeat(5,1fr);grid-template-rows:repeat(3,43px);gap:6px}.alvo{text-align:left;padding:4px 10px 7px;min-width:0;position:relative}.alvo.vai{z-index:3;opacity:.9;box-shadow:0 8px 22px #000a;cursor:grabbing;transition:none}
+.vaga{border-radius:9px}.org .vaga{border:1.5px dashed #3d454d}.org .alvo{cursor:grab;touch-action:none}.alvo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:4px}.alvo canvas{height:6px}
 #sEf{flex:1;min-height:0;display:flex;flex-direction:column}#efeitos{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow-y:auto;padding:2px;align-content:start;grid-auto-rows:max-content}
 .ef{padding:0 0 6px;overflow:hidden;text-align:center;font-size:13px;min-width:0}.ef canvas{height:24px;border-radius:0;margin-bottom:5px}.ef span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
 #sCor{display:grid;grid-template-columns:auto 1fr;gap:4px 26px;align-items:center}
-#roda{width:158px;height:158px;border-radius:50%;position:relative;cursor:crosshair;touch-action:none;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red)}
+#roda{width:146px;height:146px;border-radius:50%;position:relative;cursor:crosshair;touch-action:none;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red)}
 #roda i{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 1px 5px #0009;pointer-events:none}
 #sCor.sem{grid-template-columns:1fr}
 #qual{display:flex;gap:7px;align-items:center;margin-bottom:8px}#qual button{display:flex;align-items:center;gap:8px;padding:6px 11px}#qual i{width:17px;height:17px;border-radius:50%}
@@ -48,7 +49,7 @@ dialog{background:var(--p);color:var(--t);border:1px solid var(--l);border-radiu
 #dSa{width:470px}#dSa p{color:var(--s);font-size:13px;margin:0 0 6px}#ac{border-top:1px solid var(--l);margin-top:14px;padding-top:12px}
 body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset:12px;border:2px dashed var(--t);border-radius:18px;background:#000b;display:grid;place-items:center;font-size:21px}
 [hidden]{display:none!important}
-@media(max-width:900px){body{overflow:auto;height:auto}main{display:block}section{margin-bottom:12px}#midias{max-height:260px}#dir{display:block}#efeitos,#alvos{grid-template-columns:repeat(3,1fr)}.gr{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:900px){body{overflow:auto;height:auto}main{display:block}section{margin-bottom:12px}#midias{max-height:260px}#dir{display:block}#efeitos{grid-template-columns:repeat(3,1fr)}.gr{grid-template-columns:repeat(3,1fr)}}
 @media(max-height:719px) and (min-width:901px){body{overflow:auto;height:auto;min-height:100vh}#sEf{flex:none}#midias{max-height:300px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
@@ -59,8 +60,8 @@ body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset
 <div class="linha"><span>Girar</span><div class="op" id="giro"></div></div><div class="linha"><span>Encaixe</span><div class="op" id="ajuste"></div></div>
 <div id="midias"></div><button id="r5" class="leve">Trazer imagens do R5ync</button><input type="file" id="arq" hidden accept="image/*,video/*,.mkv"></section>
 <div id="dir">
-<section><h2>Luzes <small id="sluz"></small><button id="ajs" class="leve" style="margin-left:auto">Ajustar esta saída</button></h2><div id="alvos"></div></section>
-<section id="sEf"><h2>Efeito <small id="nota"></small><button id="esc" class="leve" style="margin:0 -9px 0 auto">Escolher quais aparecem</button></h2><div id="efeitos"></div></section>
+<section><h2>Luzes <small id="sluz" style="margin-right:auto"></small><button id="ajs" class="leve">Ajustar esta saída</button><button id="org" class="leve">Organizar</button><button id="aT" style="padding:4px 11px;font-size:13px;font-weight:400">Todas juntas</button></h2><div id="alvos"></div></section>
+<section id="sEf"><h2>Efeito <small id="nota"></small><label class="sw" style="margin-left:auto;font-size:13px;font-weight:400" title="O efeito passa de uma peça para a outra, na posição em que elas estão no mapa"><input type="checkbox" id="cont">Atravessar o PC</label><button id="esc" class="leve" style="margin:0 -9px 0 0">Escolher quais aparecem</button></h2><div id="efeitos"></div></section>
 <section id="sCor"><div id="roda" role="slider" tabindex="0" aria-label="Roda de cores" aria-valuemin="0" aria-valuemax="359"><i></i></div>
 <div style="min-width:0"><div id="cores"><div id="qual"></div><div id="pal"></div></div>
 <div class="linha"><label for="lb">Brilho</label><input type="range" id="lb" min="0" max="100"><output id="lbo"></output></div><div class="linha" id="lv"><label for="ve">Velocidade</label><input type="range" id="ve" min="0" max="100"><output id="veo"></output></div></div></section>
@@ -71,6 +72,7 @@ body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset
 <dialog id="dEf" aria-label="Escolher efeitos"><h2>Quais efeitos aparecem <small id="conta"></small></h2><p style="color:var(--s)">Clique para mostrar ou esconder.</p><div id="todos"></div><div class="pe"><button id="tPad" class="leve">Voltar aos sugeridos</button><button id="tTod" class="leve">Mostrar todos</button><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
 <dialog id="dSa" aria-label="Ajustar saída"><h2 id="saT"></h2><div class="linha"><label for="nome">Nome</label><input type="text" id="nome" maxlength="30" style="grid-column:2/4"></div>
 <div id="lq"><div class="linha"><label for="leds">Luzes</label><div class="op" style="align-items:center"><input type="number" id="leds" min="1" max="126"><button id="piscar">Piscar para achar</button></div></div><p>Mude o número até a luz vermelha ficar na última luz da peça.</p><label class="sw"><input type="checkbox" id="inv">Inverter o sentido</label></div>
+<div class="linha"><span>Largura</span><div class="op" id="larg"></div></div>
 <div id="ac"><h2>Acertar a cor</h2><p>Compare com as outras luzes e mexa até ficar igual. Vale para todas as cores.</p><div class="op" id="acp" style="margin-bottom:6px"></div><div id="acs"></div><button id="acn" class="leve">Voltar esta parte ao normal</button></div>
 <div class="pe"><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
 <script>
@@ -105,18 +107,31 @@ const parado=matchMedia('(prefers-reduced-motion:reduce)').matches;setInterval((
 function cartao(id,f){const c=el('canvas',{width:36,height:1});c.dataset.e=id;const b=el('button',{className:'ef',title:EF[id].nome,onclick:()=>f(id)},c,el('span',{textContent:EF[id].nome}));b.dataset.e=id;return b}
 
 function luzes(){const L=S.cfg.luzes,p=prim(),n=sel.size,E=EF[p.efeito],A=$('alvos');
- if(!A.children.length){A.append(el('button',{className:'alvo',id:'aT',onclick:()=>{sel=new Set(TODAS);luzes()}},el('span',{textContent:'Todas juntas'}),el('canvas',{width:20,height:1})),...L.map((_,i)=>el('button',{className:'alvo',id:'a'+i,title:'Ctrl+clique para somar',onclick:e=>{if(e.ctrlKey||e.shiftKey){if(n9())sel=new Set([i]);else if(sel.has(i)&&sel.size>1)sel.delete(i);else sel.add(i)}else sel=new Set([i]);luzes()}},el('span'),el('canvas',{width:20,height:1}))))}
- L.forEach((l,i)=>{$('a'+i).children[0].textContent=l.nome;aperta($('a'+i),n<9&&sel.has(i))});aperta($('aT'),n==9);$('ajs').hidden=n!=1;$('ajs').textContent='Ajustar '+p.nome;
+ if(!A.children.length)A.append(...Array.from({length:15},(_,k)=>{const v=el('div',{className:'vaga'});v.style.gridArea=`${(k/5|0)+1}/${k%5+1}`;return v}),...L.map((_,i)=>{const b=el('button',{className:'alvo',id:'a'+i,onclick:e=>{if(org)return;if(e.ctrlKey||e.shiftKey){if(n9())sel=new Set([i]);else if(sel.has(i)&&sel.size>1)sel.delete(i);else sel.add(i)}else sel=new Set([i]);luzes()}},el('span'),el('canvas',{width:20,height:1}));arrastar(b,i);return b}));
+ L.forEach((l,i)=>{const b=$('a'+i),[c,r,w]=l.lugar;b.style.gridArea=`${r+1}/${c+1}/auto/span ${w}`;b.children[0].textContent=l.nome;b.title=i<8?'Saída '+(i+1)+' da controladora. Ctrl+clique soma outra.':'Ctrl+clique soma outra.';aperta(b,!org&&n<9&&sel.has(i))});aperta($('aT'),n==9);$('ajs').hidden=n!=1;$('ajs').textContent='Ajustar '+p.nome;
  const v=S.cfg.efeitos.includes(p.efeito)?S.cfg.efeitos:[...S.cfg.efeitos,p.efeito],F=$('efeitos'),k=v.join();if(F.k!=k){F.k=k;F.replaceChildren(...v.map(e=>cartao(e,x=>luz({efeito:x}))));desenhar()}
  F.querySelectorAll('.ef').forEach(b=>aperta(b,b.dataset.e==p.efeito));amostras();
  const an=!['fixa','degrade','tela','apagado'].includes(p.efeito);$('nota').textContent=sel.has(8)&&an&&!E.asus?'placa e memórias ficam em cor fixa neste':sel.has(8)&&E.asus&&an&&!['respirar','ciclo'].includes(p.efeito)?'placa e memórias acompanham de um jeito mais simples':'';$('nota').hidden=!$('nota').textContent;
- if(E.cores<2)qual='cor';$('cores').hidden=roda.hidden=!E.cores;$('sCor').classList.toggle('sem',!E.cores);$('q_cor2').hidden=E.cores<2;const c=p[qual],[h,s]=hs(c),R=73*s,a=h*Math.PI/180,b=roda.children[0];
- b.style.left=79+Math.sin(a)*R+'px';b.style.top=79-Math.cos(a)*R+'px';b.style.background=c;roda.setAttribute('aria-valuenow',Math.round(h));roda.setAttribute('aria-valuetext',c);
+ if(E.cores<2)qual='cor';$('cores').hidden=roda.hidden=!E.cores;$('sCor').classList.toggle('sem',!E.cores);$('q_cor2').hidden=E.cores<2;const c=p[qual],[h,s]=hs(c),R=67*s,a=h*Math.PI/180,b=roda.children[0];
+ b.style.left=73+Math.sin(a)*R+'px';b.style.top=73-Math.cos(a)*R+'px';b.style.background=c;roda.setAttribute('aria-valuenow',Math.round(h));roda.setAttribute('aria-valuetext',c);
  ['cor','cor2'].forEach(k=>{$('q_'+k).children[0].style.background=p[k];aperta($('q_'+k),k==qual&&E.cores>1)});val('hex',c);$('pal').querySelectorAll('button').forEach(b=>aperta(b,b.dataset.c==c));
  $('lv').hidden=['fixa','degrade','apagado'].includes(p.efeito);val('lb',p.brilho);$('lbo').textContent=p.brilho+'%';val('ve',p.vel);$('veo').textContent=p.vel+'%';
  if($('dSa').open)ajuste();guardado()}
 const n9=()=>sel.size==9;
-function ajuste(){const p=prim(),pl=sel.has(8);$('saT').textContent=p.nome;val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter;$('lq').hidden=pl;$('ac').hidden=!pl;if(pl)acertos()}
+// ---- mapa do gabinete
+let org=false;const bate=(a,b)=>a[1]==b[1]&&a[0]<b[0]+b[2]&&b[0]<a[0]+a[2];
+function por(i,c,r,w){const L=S.cfg.luzes,m=L.map(l=>[...l.lugar]),era=m[i];m[i]=[Math.max(0,Math.min(5-w,c)),Math.max(0,Math.min(2,r)),w];
+ const livre=(p,k)=>p[0]+p[2]<=5&&m.every((q,j)=>j==k||!bate(p,q));
+ for(let k=0;k<9;k++)if(k!=i&&bate(m[k],m[i])){const x=m[k][2],op=[[era[0],era[1],x]];for(let j=0;j<15;j++)op.push([j%5,j/5|0,x]);const p=op.find(p=>livre(p,k));if(!p)return aviso('Não cabe aí');m[k]=p}
+ const muda={};m.forEach((p,k)=>{if(p.join()!=L[k].lugar.join())muda[k]=L[k].lugar=p});if(Object.keys(muda).length){mexendo=Date.now();post('/api/mapa',muda).catch(()=>{})}luzes()}
+function arrastar(b,i){let p;b.onpointerdown=e=>{if(!org||e.button)return;b.setPointerCapture(e.pointerId);p={x:e.clientX,y:e.clientY,foi:0}};
+ b.onpointermove=e=>{if(!p)return;const x=e.clientX-p.x,y=e.clientY-p.y;if(!p.foi&&Math.hypot(x,y)<5)return;p.foi=1;mexendo=Date.now();b.classList.add('vai');b.style.transform=`translate(${x}px,${y}px)`};
+ b.onpointerup=e=>{if(!p)return;const g=$('alvos').getBoundingClientRect(),q=b.getBoundingClientRect(),w=S.cfg.luzes[i].lugar[2],foi=p.foi;p=null;b.classList.remove('vai');b.style.transform='';if(foi)por(i,Math.round((q.x-g.x)/((g.width+6)/5)),Math.round((q.y-g.y)/49),w);else if(i<8)post('/api/identificar',{i}).catch(()=>{})};
+ b.onpointercancel=()=>{p=null;b.classList.remove('vai');b.style.transform=''};
+ b.onkeydown=e=>{const k={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}[e.key];if(!org||!k)return;e.preventDefault();const l=S.cfg.luzes[i].lugar;por(i,l[0]+k[0],l[1]+k[1],l[2])}}
+$('org').onclick=()=>{org=!org;$('alvos').classList.toggle('org',org);$('org').textContent=org?'Pronto':'Organizar';if(org)aviso('Arraste cada peça para o lugar dela. Clique para piscar.');luzes()};
+$('aT').onclick=()=>{sel=new Set(TODAS);luzes()};$('cont').onchange=e=>{S.cfg.continuo=e.target.checked;mexendo=Date.now();post('/api/continuo',{v:e.target.checked}).catch(()=>{})};
+function ajuste(){const p=prim(),pl=sel.has(8);$('saT').textContent=p.nome;val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter;$('lq').hidden=pl;botoes($('larg'),[[1,'1 lugar'],[2,'2 lugares'],[3,'3 lugares']],p.lugar[2],w=>por(Math.min(...sel),Math.min(p.lugar[0],5-w),p.lugar[1],w));$('ac').hidden=!pl;if(pl)acertos()}
 $('ajs').onclick=()=>{ajuste();$('nome').value=prim().nome;$('leds').value=prim().leds;$('dSa').showModal()};
 
 // ---- escolher efeitos
@@ -140,7 +155,7 @@ function telas(){const t=S.cfg.tela;val('tb',t.brilho);$('tbo').textContent=t.br
 
 // ---- ao vivo: imagem quadro a quadro e as cores reais de cada saida
 let fio;function vivo(liga){if(fio){fio.close();fio=null}$('quadro').src=liga?'/api/video?'+Date.now():'data:,';if(!liga)return;fio=new EventSource('/api/vivo');fio.onmessage=e=>{const h=e.data,px=(i,j)=>'#'+h.substr((i*20+j)*6,6);
- for(let i=-1;i<9;i++){const b=$(i<0?'aT':'a'+i);if(!b)return;const c=b.children[1].getContext('2d');for(let j=0;j<20;j++){c.fillStyle=px(i<0?0:i,j);c.fillRect(j,0,1,1)}}
+ for(let i=0;i<9;i++){const b=$('a'+i);if(!b)return;const c=b.children[1].getContext('2d');for(let j=0;j<20;j++){c.fillStyle=px(i,j);c.fillRect(j,0,1,1)}}
  const z=k=>'#'+h.substr(180*6+k*6,6);$('vista').style.boxShadow=S?.cfg.ligado&&S.cfg.tela.midia?`-20px 0 60px -22px ${z(0)},20px 0 60px -22px ${z(7)}`:'none'}}
 document.onvisibilitychange=()=>{vivo(!document.hidden);if(!document.hidden)ler(1)};onpagehide=()=>vivo(false);
 
@@ -151,7 +166,7 @@ async function trocar(){const c=S.cfg,v=visual(c);return !c.salvo||v==visual(c.s
 function resto(){const p=S.pecas,c=S.cfg,st=(e,v,ok)=>{e.textContent=v;e.className=ok?'':'mal'};
  st($('stela'),p.importando?`trazendo ${p.importando} arquivos`:p.tela=='ok'?'conectada':p.tela=='R5ync aberto'?'feche o R5ync':p.tela,p.tela=='ok');
  const m=[];if(p.luzes!='ok')m.push(p.luzes=='NollieRGB aberto'?'feche o NollieRGB':'controladora '+p.luzes);if(p.asus!='ok')m.push('ASUS '+p.asus);st($('sluz'),m.join(', ')||'tudo conectado',!m.length);
- $('ligado').textContent=c.ligado?'Apagar tudo':'Acender tudo';$('ini').checked=S.inicio;$('r5').hidden=!S.r5||p.importando>0;
+ $('ligado').textContent=c.ligado?'Apagar tudo':'Acender tudo';$('ini').checked=S.inicio;$('cont').checked=c.continuo;$('r5').hidden=!S.r5||p.importando>0;
  const P=$('perfis'),k=JSON.stringify(c.perfis);if(P.k!=k){P.k=k;P.replaceChildren(el('button',{id:'meu',className:'perfil',textContent:'Meu visual',title:'Volta para o que você guardou no botão Salvar',onclick:async()=>{await post('/api/salvo/usar');ler(1)}}),...c.perfis.map(f=>{const i=el('i');i.style.background=f.cor;const x=el('b',{textContent:'×',title:'Apagar perfil',onclick:async e=>{e.stopPropagation();if(await perguntar(`Apagar o perfil "${f.nome}"?`,'Apagar')){await post('/api/perfil/apagar',{nome:f.nome});ler(1)}}});return el('button',{className:'perfil',onclick:async()=>{if(!await trocar())return;await post('/api/perfil/usar',{nome:f.nome});ler(1)}},i,f.nome,x)}))}guardado()}
 async function ler(f){if(!f&&(Date.now()-mexendo<1200||Object.keys(fila).length||document.hidden))return;try{const s=await(await fetch('/api/estado')).json();if(!f&&Date.now()-mexendo<1200)return;if(S&&S.versao!=s.versao)return location.reload();const caiu=!S||S.fora;S=s;ordem=s.efeitos.map(e=>e.id);s.efeitos.forEach(e=>EF[e.id]=e);luzes();telas();resto();if(caiu&&!document.hidden)vivo(true)}catch{if(S)S.fora=true;$('stela').textContent='programa fechado';$('stela').className='mal'}}
 async function enviar(a){if(!a)return;aviso('Preparando '+a.name);try{const r=await fetch('/api/midia?nome='+encodeURIComponent(a.name),{method:'POST',headers:{'X-Painel':'1'},body:a}),j=await r.json();if(!r.ok)throw Error(j.erro);aviso('Pronto, já está na tela');ler(1)}catch(e){aviso('Erro: '+e.message)}}

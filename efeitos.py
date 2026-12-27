@@ -109,10 +109,13 @@ def ritmo(vel): return .04 + vel / 100 * .9
 def rgb(h): return np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], np.float64)
 def _tela(x, v, z):
     p = np.abs(frac(x + v * .12) * 2 - 1) * 7; i = p.astype(int); f = col(p - i); return z[i] * (1 - f) + z[np.minimum(i + 1, 7)] * f
-def pintar(l, v, zonas, n=None):
+def pintar(l, v, zonas, n=None, trecho=(0, 1)):
+    """trecho: que parte do gabinete esta peca ocupa, para o efeito passar de uma peca para a outra"""
     n = n or l['leds']; x = np.arange(n) / n; e = l['efeito']; f = LISTA[e][4]
+    if l['inverter']: x = x[::-1]
+    x = trecho[0] + (trecho[1] - trecho[0]) * x
     a = _tela(x, v, zonas) if f is None else f(x, v, rgb(l['cor']), rgb(l['cor2']))
-    return (a[::-1] if l['inverter'] else a) * (l['brilho'] / 100)
+    return a * (l['brilho'] / 100)
 def amostras(cor, cor2, zonas, larg=36, quadros=96, fps=12):
     """uma linha por quadro, um bloco por efeito: a janela anima as amostras com isso"""
     l = dict(cor=cor, cor2=cor2, brilho=100, inverter=False)
