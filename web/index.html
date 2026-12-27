@@ -1,96 +1,164 @@
 <!DOCTYPE html>
 <html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Trilume</title><link rel="icon" href="/icone.png">
 <style>
-:root{--f:#111316;--p:#191c20;--p2:#22262b;--l:#2d3238;--t:#eef0f2;--s:#9aa3ad;--cor:#7800ff;color-scheme:dark}
-*{box-sizing:border-box;margin:0;scrollbar-width:thin;scrollbar-color:#3a4047 transparent}body{background:var(--f);color:var(--t);font:14px/1.45 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
-button,input{font:inherit;color:inherit}button{cursor:pointer;background:var(--p2);border:1px solid transparent;border-radius:9px;padding:8px 13px;transition:background .15s,border-color .15s}
-button:hover{background:#2b3036}button:disabled{opacity:.55;cursor:default}button[aria-pressed=true]{border-color:var(--t);background:#2b3036}:focus-visible{outline:2px solid var(--t);outline-offset:2px}
-header{display:flex;align-items:center;gap:10px;padding:14px 22px;border-bottom:1px solid var(--l)}
-#perfis{display:flex;gap:8px;flex:1;overflow-x:auto;padding:3px}.perfil{display:flex;align-items:center;gap:8px;white-space:nowrap}.perfil i{width:12px;height:12px;border-radius:50%}
-.perfil b{font-weight:400;color:var(--s);padding:0 2px;margin-right:-4px}.perfil b:hover{color:var(--t)}
-main{flex:1;display:grid;grid-template-columns:minmax(330px,5fr) 7fr;min-height:0}section{padding:22px;overflow-y:auto;min-width:0}section+section{border-left:1px solid var(--l)}
-h2{font-size:17px;font-weight:600;margin-bottom:14px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}h2 small{font-weight:400;font-size:13px;color:var(--s)}h2 small.mal{color:#ffb35c}
-#vista{width:min(270px,80%);aspect-ratio:1;margin:6px auto 24px;border-radius:26px;background:#000 center/cover;transition:box-shadow .4s;overflow:hidden;position:relative}
-#vista img{width:100%;height:100%;display:block;object-fit:cover}#vista span{position:absolute;inset:0;display:grid;place-items:center;color:var(--s);text-align:center;padding:30px}
-.linha{display:grid;grid-template-columns:104px 1fr 46px;align-items:center;gap:12px;margin:13px 0}.linha>label,.linha>span:first-child{color:var(--s)}.linha output{text-align:right;font-variant-numeric:tabular-nums}
-input[type=range]{width:100%;accent-color:var(--t);height:20px}.op{display:flex;gap:7px;flex-wrap:wrap;grid-column:2/4}.op button{padding:6px 11px}
-#midias{display:grid;grid-template-columns:repeat(auto-fill,minmax(78px,1fr));gap:9px;margin-top:18px}
-.m{position:relative;padding:0;aspect-ratio:1;border-radius:12px;overflow:hidden;border:2px solid transparent;background:var(--p2)}.m img{width:100%;height:100%;object-fit:cover;display:block}.m[aria-pressed=true]{border-color:var(--t)}
-.cx{position:relative}.cx .x{position:absolute;top:5px;right:5px;width:24px;height:24px;padding:0;border-radius:50%;background:#000b;opacity:0;line-height:1}.cx:hover .x,.cx .x:focus-visible{opacity:1}
-#mais{aspect-ratio:1;border:1.5px dashed #4a525b;background:none;color:var(--s);border-radius:12px;font-size:13px;padding:4px}
-#alvos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:9px}.alvo{text-align:left;padding:10px 12px;min-width:0}.alvo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.alvo i{display:block;height:7px;border-radius:4px;margin-bottom:9px}
-#a8{grid-column:span 4}.dica{color:var(--s);font-size:13px;margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:10px}
-#efeitos{display:grid;grid-template-columns:repeat(4,1fr);gap:9px;margin-bottom:20px}#efeitos button{padding:0 0 9px;overflow:hidden}#efeitos i{display:block;height:34px;margin-bottom:8px}
-.cores{display:flex;gap:8px;flex-wrap:wrap;grid-column:2/4;align-items:center}.cores button{width:29px;height:29px;padding:0;border-radius:50%}input[type=color]{width:52px;height:32px;padding:0;border:0;border-radius:9px;background:none;cursor:pointer}
-input[type=text],input[type=number]{background:var(--p2);border:1px solid var(--l);border-radius:9px;padding:7px 11px;width:100%}input[type=number]{width:86px}
-#so{border-top:1px solid var(--l);margin-top:20px;padding-top:8px}.sw{display:flex;align-items:center;gap:9px;cursor:pointer;color:var(--s)}.sw input{width:17px;height:17px;accent-color:var(--t)}
-footer{display:flex;justify-content:space-between;align-items:center;padding:9px 22px;border-top:1px solid var(--l)}footer button{background:none;color:var(--s);padding:5px 9px}
-#aviso{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);background:var(--t);color:#111;padding:10px 17px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}#aviso.on{opacity:1}
-dialog{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:14px;padding:22px;margin:auto;width:350px}dialog::backdrop{background:#0009}dialog div{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}.ok{background:var(--t);color:#111}.ok:hover{background:#fff}
+:root{--f:#101215;--p:#181b1f;--p2:#22262b;--p3:#2c3137;--l:#2a2f35;--t:#eef0f2;--s:#9aa3ad;color-scheme:dark}
+*{box-sizing:border-box;margin:0;scrollbar-width:thin;scrollbar-color:#3a4047 transparent}
+body{background:var(--f);color:var(--t);font:14px/1.4 "Segoe UI Variable Text","Segoe UI",sans-serif;height:100vh;display:flex;flex-direction:column;overflow:hidden}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer;background:var(--p2);border:1px solid transparent;border-radius:9px;padding:7px 13px;transition:background .15s,border-color .15s}
+button:hover{background:var(--p3)}button:disabled{opacity:.55;cursor:default}button[aria-pressed=true]{border-color:var(--t);background:var(--p3)}
+:focus-visible{outline:2px solid var(--t);outline-offset:2px}
+.ok{background:var(--t);color:#111}.ok:hover{background:#fff}.leve{background:none;color:var(--s);padding:5px 9px;font-size:13px;font-weight:400}.leve:hover{color:var(--t)}
+header{display:flex;align-items:center;gap:9px;padding:12px 18px}
+header strong{font-size:17px;font-weight:600;margin-right:12px}
+#perfis{display:flex;gap:7px;flex:1;overflow-x:auto;padding:3px;min-width:0}.perfil{display:flex;align-items:center;gap:8px;white-space:nowrap}.perfil i{width:11px;height:11px;border-radius:50%}
+.perfil b{font-weight:400;color:var(--s);margin-right:-4px;padding:0 2px}.perfil b:hover{color:var(--t)}
+main{flex:1;min-height:0;display:grid;grid-template-columns:322px 1fr;gap:12px;padding:0 18px}
+section{background:var(--p);border-radius:16px;padding:13px 18px 15px;min-width:0}
+#sTela{display:flex;flex-direction:column;min-height:0}#dir{display:flex;flex-direction:column;gap:12px;min-height:0;min-width:0}
+h2{font-size:15px;font-weight:600;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:30px;margin-bottom:6px}h2 small{font-weight:400;font-size:13px;color:var(--s)}h2 small.mal{color:#ffb35c}
+#vista{width:210px;height:210px;flex:none;margin:8px auto 18px;border-radius:24px;background:#000;overflow:hidden;position:relative}
+#vista img{width:100%;height:100%;display:block;object-fit:cover}#vista span{position:absolute;inset:0;display:grid;place-items:center;color:var(--s);text-align:center;padding:26px}
+.linha{display:grid;grid-template-columns:78px 1fr 42px;align-items:center;gap:10px;margin:7px 0}.linha>label,.linha>span:first-child{color:var(--s)}.linha output{text-align:right;font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--t);height:20px;margin:0}
+.op{display:flex;gap:6px;flex-wrap:wrap;grid-column:2/4}.op button{padding:5px 10px}
+#midias{flex:1;min-height:90px;overflow-y:auto;display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-top:10px;align-content:start;padding:2px}
+.m{padding:0;width:100%;aspect-ratio:1;border-radius:11px;overflow:hidden;border:2px solid transparent;display:block}.m img{width:100%;height:100%;object-fit:cover;display:block}
+.cx{position:relative}.cx .x{position:absolute;top:4px;right:4px;width:22px;height:22px;padding:0;border-radius:50%;background:#000b;opacity:0;line-height:1}.cx:hover .x,.cx .x:focus-visible{opacity:1}
+#mais{aspect-ratio:1;border:1.5px dashed #4a525b;background:none;color:var(--s);border-radius:11px;padding:0;font-size:22px}
+canvas{display:block;width:100%;border-radius:5px;background:#000}
+#alvos{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}.alvo{text-align:left;padding:7px 10px 8px;min-width:0}.alvo span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;margin-bottom:5px}.alvo canvas{height:6px}
+#sEf{flex:1;min-height:0;display:flex;flex-direction:column}#efeitos{display:grid;grid-template-columns:repeat(5,1fr);gap:7px;overflow-y:auto;padding:2px;align-content:start;grid-auto-rows:max-content}
+.ef{padding:0 0 6px;overflow:hidden;text-align:center;font-size:13px;min-width:0}.ef canvas{height:24px;border-radius:0;margin-bottom:5px}.ef span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 6px}
+#sCor{display:grid;grid-template-columns:auto 1fr;gap:4px 26px;align-items:center}
+#roda{width:158px;height:158px;border-radius:50%;position:relative;cursor:crosshair;touch-action:none;background:radial-gradient(closest-side,#fff,#fff0),conic-gradient(red,#ff0,lime,aqua,blue,#f0f,red)}
+#roda i{position:absolute;width:20px;height:20px;margin:-10px;border-radius:50%;border:3px solid #fff;box-shadow:0 0 0 1px #0008,0 1px 5px #0009;pointer-events:none}
+#sCor.sem{grid-template-columns:1fr}
+#qual{display:flex;gap:7px;align-items:center;margin-bottom:8px}#qual button{display:flex;align-items:center;gap:8px;padding:6px 11px}#qual i{width:17px;height:17px;border-radius:50%}
+#hex{width:92px;margin-left:auto;text-transform:uppercase}
+#pal{display:flex;gap:8px;margin-bottom:6px}#pal button{width:24px;height:24px;padding:0;border-radius:50%}
+input[type=text],input[type=number]{background:var(--p2);border:1px solid var(--l);border-radius:9px;padding:6px 10px;width:100%}input[type=number]{width:80px}
+.sw{display:flex;align-items:center;gap:8px;cursor:pointer;color:var(--s)}.sw input{width:17px;height:17px;accent-color:var(--t)}
+footer{display:flex;justify-content:space-between;align-items:center;padding:8px 18px}
+#aviso{position:fixed;bottom:58px;left:50%;transform:translateX(-50%);background:var(--t);color:#111;padding:10px 17px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}#aviso.on{opacity:1}
+dialog{background:var(--p);color:var(--t);border:1px solid var(--l);border-radius:16px;padding:20px 22px;margin:auto;width:360px;max-height:88vh}dialog::backdrop{background:#000a}
+.pe{display:flex;gap:8px;justify-content:flex-end;margin-top:18px}
+#dEf{width:840px;max-width:94vw}#dEf[open]{display:flex;flex-direction:column}#todos{overflow-y:auto;min-height:0;padding:2px}#todos h3{font-size:13px;font-weight:600;color:var(--s);margin:14px 0 7px}
+.gr{display:grid;grid-template-columns:repeat(6,1fr);gap:7px}.gr .ef[aria-pressed=false] canvas{opacity:.35}.gr .ef[aria-pressed=false]{color:var(--s)}
+#dSa{width:470px}#dSa p{color:var(--s);font-size:13px;margin:0 0 6px}#ac{border-top:1px solid var(--l);margin-top:14px;padding-top:12px}
 body.solta::after{content:"Solte aqui para colocar na tela";position:fixed;inset:12px;border:2px dashed var(--t);border-radius:18px;background:#000b;display:grid;place-items:center;font-size:21px}
-[hidden]{display:none!important}@media(max-width:820px){body{overflow:auto;height:auto}main{display:block}section+section{border:0;border-top:1px solid var(--l)}#efeitos,#alvos{grid-template-columns:repeat(2,1fr)}#a8{grid-column:span 2}}@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+[hidden]{display:none!important}
+@media(max-width:900px){body{overflow:auto;height:auto}main{display:block}section{margin-bottom:12px}#midias{max-height:260px}#dir{display:block}#efeitos,#alvos{grid-template-columns:repeat(3,1fr)}.gr{grid-template-columns:repeat(3,1fr)}}
+@media(max-height:719px) and (min-width:901px){body{overflow:auto;height:auto;min-height:100vh}#sEf{flex:none}#midias{max-height:300px}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body>
-<header><img src="/icone.png" alt="" width="34" height="34"><strong style="font-size:17px;font-weight:600;margin-right:10px">Trilume</strong><div id="perfis"></div><button id="guardar"></button><button id="salvar">Salvar como perfil</button><button id="ligado"></button></header>
-<main><section><h2>Tela do water cooler <small id="stela"></small></h2><div id="vista"><img id="quadro" alt="O que está na tela agora"><span id="vazio">Escolha uma imagem, um GIF ou um vídeo</span></div>
+<header><img src="/icone.png" alt="" width="32" height="32"><strong>Trilume</strong><div id="perfis"></div><button id="guardar"></button><button id="salvar">Salvar como perfil</button><button id="ligado"></button></header>
+<main>
+<section id="sTela"><h2>Tela <small id="stela"></small></h2><div id="vista"><img id="quadro" alt="O que está na tela agora"><span id="vazio">Escolha uma imagem, um GIF ou um vídeo</span></div>
 <div class="linha"><label for="tb">Brilho</label><input type="range" id="tb" min="5" max="100"><output id="tbo"></output></div>
-<div class="linha"><span>Girar</span><div class="op" id="giro"></div></div><div class="linha"><span>Imagem</span><div class="op" id="ajuste"></div></div>
-<div id="midias"></div><button id="r5" style="margin-top:14px">Trazer minhas imagens do R5ync</button><input type="file" id="arq" hidden accept="image/*,video/*,.mkv"></section>
-<section><h2>Luzes <small id="sluz"></small></h2><div id="alvos"></div><div class="dica"><span id="dica"></span><button id="todas">Selecionar todas</button></div>
-<div id="efeitos"></div><div class="linha" id="lc"><span>Cor</span><div class="cores" id="c1"></div></div><div class="linha" id="lc2"><span>Segunda cor</span><div class="cores" id="c2"></div></div>
-<div class="linha"><label for="lb">Brilho</label><input type="range" id="lb" min="0" max="100"><output id="lbo"></output></div><div class="linha" id="lv"><label for="ve">Velocidade</label><input type="range" id="ve" min="0" max="100"><output id="veo"></output></div>
-<div id="so"><div class="linha"><label for="nome">Nome</label><input type="text" id="nome" maxlength="30" style="grid-column:2/4"></div><div class="linha" id="lq"><label for="leds">Quantas luzes</label><div class="op" style="align-items:center"><input type="number" id="leds" min="1" max="126"><button id="piscar">Piscar para achar</button><label class="sw"><input type="checkbox" id="inv">Inverter sentido</label></div></div><div id="ac"><div class="linha"><span>Acertar a cor</span><div class="op" id="acp"></div></div><p class="dica" style="margin:0 0 4px">Compare com as outras luzes e mexa até ficar igual. Vale para todas as cores.</p><div id="acs"></div><button id="acn">Voltar esta parte ao normal</button></div></div></section></main>
-<footer><label class="sw"><input type="checkbox" id="ini">Abrir junto com o Windows</label><button id="sair">Fechar o programa</button></footer>
-<div id="aviso" role="status"></div><dialog id="dlg"><form method="dialog"><p id="dt" style="margin-bottom:12px"></p><input type="text" id="dn" maxlength="30" aria-label="Nome do perfil"><div><button value="">Cancelar</button><button class="ok" value="1" id="dok"></button></div></form></dialog>
+<div class="linha"><span>Girar</span><div class="op" id="giro"></div></div><div class="linha"><span>Encaixe</span><div class="op" id="ajuste"></div></div>
+<div id="midias"></div><button id="r5" class="leve">Trazer imagens do R5ync</button><input type="file" id="arq" hidden accept="image/*,video/*,.mkv"></section>
+<div id="dir">
+<section><h2>Luzes <small id="sluz"></small><button id="ajs" class="leve" style="margin-left:auto">Ajustar esta saída</button></h2><div id="alvos"></div></section>
+<section id="sEf"><h2>Efeito <small id="nota"></small><button id="esc" class="leve" style="margin:0 -9px 0 auto">Escolher quais aparecem</button></h2><div id="efeitos"></div></section>
+<section id="sCor"><div id="roda" role="slider" tabindex="0" aria-label="Roda de cores" aria-valuemin="0" aria-valuemax="359"><i></i></div>
+<div style="min-width:0"><div id="cores"><div id="qual"></div><div id="pal"></div></div>
+<div class="linha"><label for="lb">Brilho</label><input type="range" id="lb" min="0" max="100"><output id="lbo"></output></div><div class="linha" id="lv"><label for="ve">Velocidade</label><input type="range" id="ve" min="0" max="100"><output id="veo"></output></div></div></section>
+</div></main>
+<footer><label class="sw"><input type="checkbox" id="ini">Abrir junto com o Windows</label><button id="sair" class="leve">Fechar o programa</button></footer>
+<div id="aviso" role="status"></div>
+<dialog id="dlg"><form method="dialog"><p id="dt" style="margin-bottom:12px"></p><input type="text" id="dn" maxlength="30" aria-label="Nome do perfil"><div class="pe"><button value="">Cancelar</button><button class="ok" value="1" id="dok"></button></div></form></dialog>
+<dialog id="dEf" aria-label="Escolher efeitos"><h2>Quais efeitos aparecem <small id="conta"></small></h2><p style="color:var(--s)">Clique para mostrar ou esconder.</p><div id="todos"></div><div class="pe"><button id="tPad" class="leve">Voltar aos sugeridos</button><button id="tTod" class="leve">Mostrar todos</button><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
+<dialog id="dSa" aria-label="Ajustar saída"><h2 id="saT"></h2><div class="linha"><label for="nome">Nome</label><input type="text" id="nome" maxlength="30" style="grid-column:2/4"></div>
+<div id="lq"><div class="linha"><label for="leds">Luzes</label><div class="op" style="align-items:center"><input type="number" id="leds" min="1" max="126"><button id="piscar">Piscar para achar</button></div></div><p>Conte as luzes ligadas nesta saída. Com o número certo, os efeitos percorrem a peça inteira.</p><label class="sw"><input type="checkbox" id="inv">Inverter o sentido</label></div>
+<div id="ac"><h2>Acertar a cor</h2><p>Compare com as outras luzes e mexa até ficar igual. Vale para todas as cores.</p><div class="op" id="acp" style="margin-bottom:6px"></div><div id="acs"></div><button id="acn" class="leve">Voltar esta parte ao normal</button></div>
+<div class="pe"><button class="ok" onclick="this.closest('dialog').close()">Pronto</button></div></dialog>
 <script>
-const $=i=>document.getElementById(i),E={fixa:'Fixa',respirar:'Respirar',arco:'Arco-íris',onda:'Onda',meteoro:'Meteoro',tela:'Cores da tela',apagado:'Apagada'},PAL=['#ff2020','#ff6a00','#ffc400','#30ff40','#00ffd0','#00b4ff','#2040ff','#7800ff','#ff1890','#ffffff'];
-let S,sel=new Set([0,1,2,3,4,5,6,7,8]),mexendo=0,fila={};
+const $=i=>document.getElementById(i),PAL=['#ff2020','#ff6a00','#ffc400','#30ff40','#00ffd0','#00b4ff','#2040ff','#7800ff','#ff1890','#ffffff'],TODAS=[0,1,2,3,4,5,6,7,8];
+let S,sel=new Set(TODAS),mexendo=0,fila={},qual='cor',EF={},ordem=[];
+const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},prim=()=>S.cfg.luzes[Math.min(...sel)],aperta=(b,v)=>b.setAttribute('aria-pressed',!!v);
 function aviso(t){const a=$('aviso');a.textContent=t;a.classList.add('on');clearTimeout(a.t);a.t=setTimeout(()=>a.classList.remove('on'),3200)}
 async function post(u,d){try{const r=await fetch(u,{method:'POST',headers:{'X-Painel':'1'},body:JSON.stringify(d||{})}),j=await r.json();if(!r.ok)throw Error(j.erro);return j}catch(e){aviso(e.message=='Failed to fetch'?'O programa está fechado':'Erro: '+e.message);throw e}}
 function depois(k,f){mexendo=Date.now();clearTimeout(fila[k]);fila[k]=setTimeout(()=>{delete fila[k];f().catch(()=>{})},60)}
 function perguntar(t,ok,campo){return new Promise(r=>{const d=$('dlg');$('dt').textContent=t;$('dok').textContent=ok;$('dn').hidden=!campo;$('dn').value='';d.returnValue='';d.onclose=()=>r(d.returnValue?(campo?$('dn').value.trim():true):null);d.showModal()})}
 $('dn').onkeydown=e=>{if(e.key=='Enter'){e.preventDefault();$('dok').click()}};
-const el=(t,p={},...f)=>{const e=Object.assign(document.createElement(t),p);e.append(...f);return e},lista=()=>[...sel],prim=()=>S.cfg.luzes[Math.min(...sel)];
-let pend={};function luz(m){lista().forEach(i=>Object.assign(S.cfg.luzes[i],m));Object.assign(pend,m);const a=lista();depois('luz',()=>{const x=pend;pend={};return post('/api/luz',{alvos:a,muda:x})});luzes()}
+let pend={};function luz(m){const a=[...sel];a.forEach(i=>Object.assign(S.cfg.luzes[i],m));Object.assign(pend,m);depois('luz',()=>{const x=pend;pend={};return post('/api/luz',{alvos:a,muda:x})});luzes()}
 function tela(m){Object.assign(S.cfg.tela,m);depois('tela'+Object.keys(m)[0],()=>post('/api/tela',m));telas()}
-function fundo(l){const c=l.cor,d=l.cor2,z=S.zonas;return{fixa:c,respirar:`linear-gradient(90deg,#000,${c},#000)`,arco:'linear-gradient(90deg,#f22,#fc0,#2f4,#0df,#42f,#f2a)',onda:`linear-gradient(90deg,${c},${d},${c})`,meteoro:`linear-gradient(90deg,#000 15%,${c})`,tela:`linear-gradient(90deg,${z.join()})`,apagado:'#000'}[l.efeito]}
-function botao(cx,itens,atual,f){cx.replaceChildren(...itens.map(([v,t])=>{const b=el('button',{textContent:t,onclick:()=>f(v)});b.setAttribute('aria-pressed',v==atual);return b}))}
-function cores(cx,k){const v=prim()[k];if(!cx.p){const p=el('input',{type:'color',oninput:()=>luz({[k]:p.value})});p.setAttribute('aria-label','Escolher outra cor');cx.p=p;cx.append(p,...PAL.map(c=>{const b=el('button',{onclick:()=>luz({[k]:c})});b.style.background=c;b.dataset.c=c;b.setAttribute('aria-label','Cor '+c);return b}))}
- cx.p.value=v;cx.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c==v))}
+function botoes(cx,itens,atual,f){cx.replaceChildren(...itens.map(([v,t])=>{const b=el('button',{textContent:t,onclick:()=>f(v)});aperta(b,v==atual);return b}))}
 function val(i,v){const e=$(i);if(document.activeElement!=e||e.type=='range')e.value=v}
-function luzes(){const L=S.cfg.luzes,p=prim(),n=sel.size;
- const A=$('alvos');if(!A.children.length)L.forEach((_,i)=>{const b=el('button',{className:'alvo',id:'a'+i,onclick:e=>{if(e.ctrlKey||e.shiftKey){sel.has(i)&&sel.size>1?sel.delete(i):sel.add(i)}else sel=sel.size==1&&sel.has(i)?new Set(L.keys()):new Set([i]);luzes()}},el('i'),el('span'));A.append(b)});
- L.forEach((l,i)=>{const b=$('a'+i);b.children[0].style.background=S.cfg.ligado?fundo(l):'#000';b.children[1].textContent=l.nome;b.setAttribute('aria-pressed',sel.has(i))});
- $('dica').textContent=n==9?'Mudando todas juntas. Clique em uma para mudar só ela.':n==1?'Mudando só '+p.nome+'. Ctrl+clique soma outras.':'Mudando '+n+' partes juntas.';$('todas').hidden=n==9;
- const F=$('efeitos');if(!F.children.length)Object.entries(E).forEach(([k,t])=>{F.append(el('button',{onclick:()=>luz({efeito:k}),id:'e'+k},el('i'),t))});
- Object.keys(E).forEach(k=>{const b=$('e'+k);b.setAttribute('aria-pressed',p.efeito==k);b.children[0].style.background=fundo({...p,efeito:k})});
- cores($('c1'),'cor');cores($('c2'),'cor2');$('lc').hidden=['arco','tela','apagado'].includes(p.efeito);$('lc2').hidden=p.efeito!='onda';$('lv').hidden=['fixa','apagado'].includes(p.efeito);
- val('lb',p.brilho);$('lbo').textContent=p.brilho+'%';val('ve',p.vel);$('veo').textContent=p.vel+'%';
- $('so').hidden=n!=1;$('lq').hidden=sel.has(8);if(n==1){val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter}
- $('ac').hidden=!sel.has(8);if(n==1&&sel.has(8))acertos();
- document.documentElement.style.setProperty('--cor',p.cor);guardado()}
-const AC=[['r','Vermelho',200],['g','Verde',200],['b','Azul',200],['pureza','Cor mais pura',100],['brilho','Brilho',200]];let parte='memoria',pa={};
+
+// ---- cor
+function hs(c){const [r,g,b]=[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)/255),M=Math.max(r,g,b),d=M-Math.min(r,g,b);let h=0;if(d)h=M==r?(g-b)/d%6:M==g?(b-r)/d+2:(r-g)/d+4;return[(h*60+360)%360,M?d/M:0]}
+function deHs(h,s){return'#'+[5,3,1].map(n=>{const k=(n+h/60)%6;return Math.round(255*(1-s*Math.max(0,Math.min(k,4-k,1)))).toString(16).padStart(2,'0')}).join('')}
+const roda=$('roda');function daRoda(e){const r=roda.getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2;luz({[qual]:deHs((Math.atan2(x,-y)*180/Math.PI+360)%360,Math.min(1,Math.hypot(x,y)/(r.width/2-6)))})}
+roda.onpointerdown=e=>{roda.setPointerCapture(e.pointerId);daRoda(e)};roda.onpointermove=e=>{if(roda.hasPointerCapture(e.pointerId))daRoda(e)};
+roda.onkeydown=e=>{let[h,s]=hs(prim()[qual]);const k={ArrowRight:[5,0],ArrowLeft:[-5,0],ArrowUp:[0,.05],ArrowDown:[0,-.05]}[e.key];if(!k)return;e.preventDefault();luz({[qual]:deHs((h+k[0]+360)%360,Math.max(0,Math.min(1,s+k[1])))})};
+$('qual').append(...[['cor','Cor'],['cor2','Segunda cor']].map(([k,t])=>el('button',{id:'q_'+k,onclick:()=>{qual=k;luzes()}},el('i'),t)),el('input',{type:'text',id:'hex',maxLength:7,spellcheck:false,ariaLabel:'Código da cor'}));
+$('hex').onchange=e=>{const v='#'+e.target.value.replace('#','').trim();if(/^#[0-9a-f]{6}$/i.test(v))luz({[qual]:v.toLowerCase()});else{aviso('Use um código como #00B4FF');luzes()}};
+$('pal').append(...PAL.map(c=>{const b=el('button',{onclick:()=>luz({[qual]:c}),ariaLabel:'Cor '+c});b.style.background=c;b.dataset.c=c;return b}));
+
+// ---- amostras animadas: uma imagem com todos os quadros de todos os efeitos
+const Q=96,folha=new Image();let chave='',quadro=0;
+function amostras(){const p=prim(),k=p.cor.slice(1)+p.cor2.slice(1);if(k==chave)return;chave=k;clearTimeout(folha.t);folha.t=setTimeout(()=>{const i=new Image();i.onload=()=>{folha.i=i;desenhar()};i.src=`/api/amostras?a=${p.cor.slice(1)}&b=${p.cor2.slice(1)}&t=${Date.now()}`},folha.i?130:0)}
+function desenhar(){if(!folha.i)return;const cx=$('dEf').open?$('todos'):$('efeitos');cx.querySelectorAll('canvas').forEach(c=>c.getContext('2d').drawImage(folha.i,0,ordem.indexOf(c.dataset.e)*Q+quadro,36,1,0,0,36,1))}
+const parado=matchMedia('(prefers-reduced-motion:reduce)').matches;setInterval(()=>{if(!document.hidden&&!parado){quadro=(quadro+1)%Q;desenhar()}},83);
+function cartao(id,f){const c=el('canvas',{width:36,height:1});c.dataset.e=id;const b=el('button',{className:'ef',title:EF[id].nome,onclick:()=>f(id)},c,el('span',{textContent:EF[id].nome}));b.dataset.e=id;return b}
+
+function luzes(){const L=S.cfg.luzes,p=prim(),n=sel.size,E=EF[p.efeito],A=$('alvos');
+ if(!A.children.length){A.append(el('button',{className:'alvo',id:'aT',onclick:()=>{sel=new Set(TODAS);luzes()}},el('span',{textContent:'Todas juntas'}),el('canvas',{width:20,height:1})),...L.map((_,i)=>el('button',{className:'alvo',id:'a'+i,title:'Ctrl+clique para somar',onclick:e=>{if(e.ctrlKey||e.shiftKey){if(n9())sel=new Set([i]);else if(sel.has(i)&&sel.size>1)sel.delete(i);else sel.add(i)}else sel=new Set([i]);luzes()}},el('span'),el('canvas',{width:20,height:1}))))}
+ L.forEach((l,i)=>{$('a'+i).children[0].textContent=l.nome;aperta($('a'+i),n<9&&sel.has(i))});aperta($('aT'),n==9);$('ajs').hidden=n!=1;$('ajs').textContent='Ajustar '+p.nome;
+ const v=S.cfg.efeitos.includes(p.efeito)?S.cfg.efeitos:[...S.cfg.efeitos,p.efeito],F=$('efeitos'),k=v.join();if(F.k!=k){F.k=k;F.replaceChildren(...v.map(e=>cartao(e,x=>luz({efeito:x}))));desenhar()}
+ F.querySelectorAll('.ef').forEach(b=>aperta(b,b.dataset.e==p.efeito));amostras();
+ const an=!['fixa','degrade','tela','apagado'].includes(p.efeito);$('nota').textContent=sel.has(8)&&an&&!E.asus?'placa e memórias ficam em cor fixa neste':sel.has(8)&&E.asus&&an&&!['respirar','ciclo'].includes(p.efeito)?'placa e memórias acompanham de um jeito mais simples':'';$('nota').hidden=!$('nota').textContent;
+ if(E.cores<2)qual='cor';$('cores').hidden=roda.hidden=!E.cores;$('sCor').classList.toggle('sem',!E.cores);$('q_cor2').hidden=E.cores<2;const c=p[qual],[h,s]=hs(c),R=73*s,a=h*Math.PI/180,b=roda.children[0];
+ b.style.left=79+Math.sin(a)*R+'px';b.style.top=79-Math.cos(a)*R+'px';b.style.background=c;roda.setAttribute('aria-valuenow',Math.round(h));roda.setAttribute('aria-valuetext',c);
+ ['cor','cor2'].forEach(k=>{$('q_'+k).children[0].style.background=p[k];aperta($('q_'+k),k==qual&&E.cores>1)});val('hex',c);$('pal').querySelectorAll('button').forEach(b=>aperta(b,b.dataset.c==c));
+ $('lv').hidden=['fixa','degrade','apagado'].includes(p.efeito);val('lb',p.brilho);$('lbo').textContent=p.brilho+'%';val('ve',p.vel);$('veo').textContent=p.vel+'%';
+ if($('dSa').open)ajuste();guardado()}
+const n9=()=>sel.size==9;
+function ajuste(){const p=prim(),pl=sel.has(8);$('saT').textContent=p.nome;val('nome',p.nome);val('leds',p.leds);$('inv').checked=p.inverter;$('lq').hidden=pl;$('ac').hidden=!pl;if(pl)acertos()}
+$('ajs').onclick=()=>{ajuste();$('nome').value=prim().nome;$('leds').value=prim().leds;$('dSa').showModal()};
+
+// ---- escolher efeitos
+function todos(){const T=$('todos');if(!T.children.length)for(const g of new Set(S.efeitos.map(e=>e.grupo)))T.append(el('h3',{textContent:g}),el('div',{className:'gr'},...S.efeitos.filter(e=>e.grupo==g).map(e=>cartao(e.id,id=>{const v=new Set(S.cfg.efeitos);v.has(id)?v.delete(id):v.add(id);if(!v.size)return aviso('Deixe pelo menos um');mostrar([...v])}))));
+ T.querySelectorAll('.ef').forEach(b=>aperta(b,S.cfg.efeitos.includes(b.dataset.e)));$('conta').textContent=S.cfg.efeitos.length+' de '+S.efeitos.length}
+function mostrar(v){S.cfg.efeitos=ordem.filter(e=>v.includes(e));depois('ef',()=>post('/api/efeitos',{v:S.cfg.efeitos}));todos();luzes()}
+$('esc').onclick=()=>{todos();$('dEf').showModal();desenhar()};$('tPad').onclick=()=>mostrar(S.padrao);$('tTod').onclick=()=>mostrar(ordem);
+
+// ---- acerto de cor
+const AC=[['r','Vermelho',200],['g','Verde',200],['b','Azul',200],['pureza','Pureza',100],['brilho','Brilho',200]];let parte='memoria',pa={};
 function acerto(m){const p=parte;Object.assign(S.cfg.acerto[p],m);pa[p]={...pa[p],...m};depois('ac'+p,()=>{const x=pa[p];delete pa[p];return post('/api/acerto',{parte:p,muda:x})});acertos()}
-function acertos(){const a=S.cfg.acerto[parte],X=$('acs');botao($('acp'),[['memoria','Memórias'],['placa','Placa-mãe'],['fita','Fita da placa']],parte,v=>{parte=v;acertos()});
+function acertos(){const a=S.cfg.acerto[parte],X=$('acs');botoes($('acp'),[['memoria','Memórias'],['placa','Placa-mãe'],['fita','Fita da placa']],parte,v=>{parte=v;acertos()});
  if(!X.children.length)AC.forEach(([k,t,mx])=>{const i=el('input',{type:'range',id:'ac_'+k,min:0,max:mx,oninput:()=>acerto({[k]:+i.value})}),l=el('label',{textContent:t});l.htmlFor=i.id;X.append(el('div',{className:'linha'},l,i,el('output',{id:'aco_'+k})))});
  AC.forEach(([k])=>{val('ac_'+k,a[k]);$('aco_'+k).textContent=a[k]+'%'})}
-function telas(){const t=S.cfg.tela;val('tb',t.brilho);$('tbo').textContent=t.brilho+'%';botao($('giro'),[[0,'Normal'],[90,'90°'],[180,'180°'],[270,'270°']],t.giro,v=>tela({giro:v}));botao($('ajuste'),[['preencher','Preencher'],['caber','Mostrar inteira']],t.ajuste,v=>tela({ajuste:v}));guardado();
- $('vazio').hidden=!!t.midia;$('quadro').hidden=!t.midia;$('vista').style.boxShadow=S.cfg.ligado&&t.midia?`-26px 0 80px -26px ${S.zonas[0]},26px 0 80px -26px ${S.zonas[7]}`:'none';
- const M=$('midias'),k=S.midias.map(m=>m.id).join();if(M.k!=k){M.k=k;M.replaceChildren(el('button',{id:'mais',textContent:'Adicionar',onclick:()=>$('arq').click()}),...S.midias.map(m=>{const im=el('img',{src:'/api/capa/'+m.id,alt:m.nome,loading:'lazy'}),b=el('button',{className:'m',title:m.nome,onclick:()=>tela({midia:m.id})},im),x=el('button',{className:'x',textContent:'×',title:'Apagar',onclick:async()=>{if(await perguntar(`Apagar "${m.nome}" do Trilume? O seu arquivo original continua no lugar.`,'Apagar')){await post('/api/midia/apagar',{id:m.id});ler(1)}}});b.dataset.id=m.id;return el('div',{className:'cx'},b,x)}))}
- M.querySelectorAll('.m').forEach(b=>b.setAttribute('aria-pressed',b.dataset.id==t.midia))}
+
+// ---- tela
+function telas(){const t=S.cfg.tela;val('tb',t.brilho);$('tbo').textContent=t.brilho+'%';botoes($('giro'),[[0,'0°'],[90,'90°'],[180,'180°'],[270,'270°']],t.giro,v=>tela({giro:v}));botoes($('ajuste'),[['preencher','Preencher'],['caber','Inteira']],t.ajuste,v=>tela({ajuste:v}));guardado();
+ $('vazio').hidden=!!t.midia;$('quadro').hidden=!t.midia;
+ const M=$('midias'),k=S.midias.map(m=>m.id).join();if(M.k!=k){M.k=k;M.replaceChildren(el('button',{id:'mais',textContent:'+',title:'Adicionar foto, GIF ou vídeo',ariaLabel:'Adicionar foto, GIF ou vídeo',onclick:()=>$('arq').click()}),...S.midias.map(m=>{const im=el('img',{src:'/api/capa/'+m.id,alt:m.nome,loading:'lazy'}),b=el('button',{className:'m',title:m.nome,onclick:()=>tela({midia:m.id})},im),x=el('button',{className:'x',textContent:'×',title:'Apagar',onclick:async()=>{if(await perguntar(`Apagar "${m.nome}" do Trilume? O seu arquivo original continua no lugar.`,'Apagar')){await post('/api/midia/apagar',{id:m.id});ler(1)}}});b.dataset.id=m.id;return el('div',{className:'cx'},b,x)}))}
+ M.querySelectorAll('.m').forEach(b=>aperta(b,b.dataset.id==t.midia))}
+
+// ---- ao vivo: imagem quadro a quadro e as cores reais de cada saida
+let fio;function vivo(liga){if(fio){fio.close();fio=null}$('quadro').src=liga?'/api/video?'+Date.now():'data:,';if(!liga)return;fio=new EventSource('/api/vivo');fio.onmessage=e=>{const h=e.data,px=(i,j)=>'#'+h.substr((i*20+j)*6,6);
+ for(let i=-1;i<9;i++){const b=$(i<0?'aT':'a'+i);if(!b)return;const c=b.children[1].getContext('2d');for(let j=0;j<20;j++){c.fillStyle=px(i<0?0:i,j);c.fillRect(j,0,1,1)}}
+ const z=k=>'#'+h.substr(180*6+k*6,6);$('vista').style.boxShadow=S?.cfg.ligado&&S.cfg.tela.midia?`-20px 0 60px -22px ${z(0)},20px 0 60px -22px ${z(7)}`:'none'}}
+document.onvisibilitychange=()=>{vivo(!document.hidden);if(!document.hidden)ler(1)};onpagehide=()=>vivo(false);
+
+// ---- perfis e estado
 function visual(v){return JSON.stringify([v.luzes.map(l=>['efeito','cor','cor2','brilho','vel'].map(k=>l[k])),['midia','brilho','giro','ajuste'].map(k=>v.tela[k])])}
-function guardado(){const c=S.cfg,ok=!!c.salvo&&visual(c)==visual(c.salvo),g=$('guardar');g.textContent=ok?'Salvo':'Salvar';g.className=ok?'':'ok';g.disabled=ok;const m=$('meu');if(m){m.hidden=!c.salvo;m.setAttribute('aria-pressed',ok)}}
-function resto(){const p=S.pecas,c=S.cfg;const st=(e,v,ok)=>{e.textContent=v;e.className=ok?'':'mal'};
- st($('stela'),p.importando?`trazendo ${p.importando} arquivos`:p.tela=='ok'?'conectada':p.tela=='R5ync aberto'?'feche o R5ync para eu usar a tela':p.tela,p.tela=='ok');
+function guardado(){const c=S.cfg,ok=!!c.salvo&&visual(c)==visual(c.salvo),g=$('guardar');g.textContent=ok?'Salvo':'Salvar';g.className=ok?'':'ok';g.disabled=ok;const m=$('meu');if(m){m.hidden=!c.salvo;aperta(m,ok)}}
+async function trocar(){const c=S.cfg,v=visual(c);return !c.salvo||v==visual(c.salvo)||S.visuais.some(p=>visual(p)==v)||await perguntar('Você mudou coisas que não salvou. Trocar mesmo assim?','Trocar')}
+function resto(){const p=S.pecas,c=S.cfg,st=(e,v,ok)=>{e.textContent=v;e.className=ok?'':'mal'};
+ st($('stela'),p.importando?`trazendo ${p.importando} arquivos`:p.tela=='ok'?'conectada':p.tela=='R5ync aberto'?'feche o R5ync':p.tela,p.tela=='ok');
  const m=[];if(p.luzes!='ok')m.push(p.luzes=='NollieRGB aberto'?'feche o NollieRGB':'controladora '+p.luzes);if(p.asus!='ok')m.push('ASUS '+p.asus);st($('sluz'),m.join(', ')||'tudo conectado',!m.length);
  $('ligado').textContent=c.ligado?'Apagar tudo':'Acender tudo';$('ini').checked=S.inicio;$('r5').hidden=!S.r5||p.importando>0;
- const P=$('perfis'),k=JSON.stringify(c.perfis);if(P.k!=k){P.k=k;P.replaceChildren(...c.perfis.map(f=>{const i=el('i');i.style.background=f.cor;const x=el('b',{textContent:'×',title:'Apagar perfil',onclick:async e=>{e.stopPropagation();if(await perguntar(`Apagar o perfil "${f.nome}"?`,'Apagar')){await post('/api/perfil/apagar',{nome:f.nome});ler(1)}}});return el('button',{className:'perfil',onclick:async()=>{if(!await trocar())return;await post('/api/perfil/usar',{nome:f.nome});ler(1)}},i,f.nome,x)}));P.prepend(el('button',{id:'meu',className:'perfil',textContent:'Meu visual',title:'Volta para o que você guardou no botão Salvar',onclick:async()=>{await post('/api/salvo/usar');ler(1)}}))}guardado()}
-async function trocar(){const c=S.cfg,v=visual(c);return !c.salvo||v==visual(c.salvo)||S.visuais.some(p=>visual(p)==v)||await perguntar('Você mudou coisas que não salvou. Trocar mesmo assim?','Trocar')}
-async function ler(f){if(!f&&(Date.now()-mexendo<1200||Object.keys(fila).length||document.hidden))return;try{const s=await(await fetch('/api/estado')).json();if(!f&&Date.now()-mexendo<1200)return;S=s;luzes();telas();resto()}catch{$('stela').textContent='programa fechado';$('stela').className='mal'}}
+ const P=$('perfis'),k=JSON.stringify(c.perfis);if(P.k!=k){P.k=k;P.replaceChildren(el('button',{id:'meu',className:'perfil',textContent:'Meu visual',title:'Volta para o que você guardou no botão Salvar',onclick:async()=>{await post('/api/salvo/usar');ler(1)}}),...c.perfis.map(f=>{const i=el('i');i.style.background=f.cor;const x=el('b',{textContent:'×',title:'Apagar perfil',onclick:async e=>{e.stopPropagation();if(await perguntar(`Apagar o perfil "${f.nome}"?`,'Apagar')){await post('/api/perfil/apagar',{nome:f.nome});ler(1)}}});return el('button',{className:'perfil',onclick:async()=>{if(!await trocar())return;await post('/api/perfil/usar',{nome:f.nome});ler(1)}},i,f.nome,x)}))}guardado()}
+async function ler(f){if(!f&&(Date.now()-mexendo<1200||Object.keys(fila).length||document.hidden))return;try{const s=await(await fetch('/api/estado')).json();if(!f&&Date.now()-mexendo<1200)return;if(S&&S.versao!=s.versao)return location.reload();const caiu=!S||S.fora;S=s;ordem=s.efeitos.map(e=>e.id);s.efeitos.forEach(e=>EF[e.id]=e);luzes();telas();resto();if(caiu&&!document.hidden)vivo(true)}catch{if(S)S.fora=true;$('stela').textContent='programa fechado';$('stela').className='mal'}}
 async function enviar(a){if(!a)return;aviso('Preparando '+a.name);try{const r=await fetch('/api/midia?nome='+encodeURIComponent(a.name),{method:'POST',headers:{'X-Painel':'1'},body:a}),j=await r.json();if(!r.ok)throw Error(j.erro);aviso('Pronto, já está na tela');ler(1)}catch(e){aviso('Erro: '+e.message)}}
 $('arq').onchange=e=>{enviar(e.target.files[0]);e.target.value=''};let d=0;ondragenter=()=>{d++;document.body.classList.add('solta')};ondragleave=()=>{if(--d<=0){d=0;document.body.classList.remove('solta')}};ondragover=e=>e.preventDefault();ondrop=e=>{e.preventDefault();d=0;document.body.classList.remove('solta');enviar(e.dataTransfer.files[0])};
 $('tb').oninput=e=>tela({brilho:+e.target.value});$('lb').oninput=e=>luz({brilho:+e.target.value});$('ve').oninput=e=>luz({vel:+e.target.value});$('leds').onchange=e=>luz({leds:Math.max(1,Math.min(126,+e.target.value||126))});$('nome').onchange=e=>luz({nome:e.target.value});$('inv').onchange=e=>luz({inverter:e.target.checked});
-$('acn').onclick=()=>acerto({r:100,g:100,b:100,pureza:0,brilho:100});$('piscar').onclick=()=>post('/api/identificar',{i:lista()[0]});$('todas').onclick=()=>{sel=new Set(S.cfg.luzes.keys());luzes()};
+$('acn').onclick=()=>acerto({r:100,g:100,b:100,pureza:0,brilho:100});$('piscar').onclick=()=>post('/api/identificar',{i:Math.min(...sel)});
 $('guardar').onclick=async()=>{await post('/api/salvar');aviso('Salvo');ler(1)};$('ligado').onclick=async()=>{await post('/api/ligado',{v:!S.cfg.ligado});ler(1)};$('salvar').onclick=async()=>{const n=await perguntar('Nome do perfil','Salvar',1);if(n){await post('/api/perfil/salvar',{nome:n});ler(1)}};
 $('ini').onchange=async e=>{try{await post('/api/inicio',{v:e.target.checked})}finally{ler(1)}};$('r5').onclick=async()=>{await post('/api/r5ync');aviso('Trazendo suas imagens');ler(1)};$('sair').onclick=async()=>{await post('/api/sair');close()};
-setInterval(ler,2500);setInterval(()=>{if(!document.hidden&&S?.cfg.tela.midia){const i=new Image;i.onload=()=>{$('quadro').src=i.src};i.src='/api/quadro?'+Date.now()}},350);ler(1);
+setInterval(ler,2500);ler(1);
 </script></body></html>

@@ -5,15 +5,14 @@ import colorsys, copy, ctypes, io, json, math, re, shutil, subprocess, sys, thre
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 from PIL import Image, ImageEnhance
-import janela, pecas
+import efeitos, janela, pecas
 AQUI = pecas.AQUI; DADOS = os.path.join(AQUI, 'dados'); MIDIA = os.path.join(DADOS, 'midia'); CFG = os.path.join(DADOS, 'config.json')
 PORTA = 47815; LADO = 480; FPS = 24; MAX_S = 60
 os.makedirs(MIDIA, exist_ok=True)
-EFEITOS = ('fixa', 'respirar', 'arco', 'onda', 'meteoro', 'tela', 'apagado')
 SAIDA = dict(leds=126, efeito='fixa', cor='#7800ff', cor2='#00b4ff', brilho=80, vel=35, inverter=False)
 ACERTO = dict(r=100, g=100, b=100, pureza=0, brilho=100)
 PADRAO = dict(ligado=True, luzes=[dict(SAIDA, nome=f'Saída {i + 1}') for i in range(8)] + [dict(SAIDA, nome='Placa e memórias')],
-              tela=dict(midia=None, brilho=80, giro=0, ajuste='preencher'), perfis={}, salvo=None,
+              tela=dict(midia=None, brilho=80, giro=0, ajuste='preencher'), perfis={}, salvo=None, efeitos=list(efeitos.VISIVEIS),
               acerto={p: dict(ACERTO) for p in pecas.PARTES})
 trava = threading.RLock(); parar = threading.Event()
 estado = dict(luzes='conectando', tela='conectando', asus='conectando', importando=0, erro='')
@@ -28,7 +27,7 @@ def carregar():
     c = copy.deepcopy(PADRAO)
     try:
         with open(CFG, encoding='utf8') as f: s = json.load(f)
-        c['ligado'] = bool(s['ligado']); c['tela'].update(s['tela']); c['perfis'] = s['perfis']; c['salvo'] = s.get('salvo')
+        c['ligado'] = bool(s['ligado']); c['tela'].update(s['tela']); c['perfis'] = s['perfis']; c['salvo'] = s.get('salvo'); c['efeitos'] = [e for e in s.get('efeitos', c['efeitos']) if e in efeitos.LISTA]
         for a, b in zip(c['luzes'], s['luzes']): a.update(b)
         for p, a in s.get('acerto', {}).items(): mudar_acerto(c['acerto'][p], a)
     except FileNotFoundError: pass
@@ -47,7 +46,7 @@ def cor_ok(v):
 def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
 def mudar_luz(l, d):
     for c, v in d.items():
-        if c == 'efeito' and v in EFEITOS: l[c] = v
+        if c == 'efeito' and v in efeitos.LISTA: l[c] = v
         elif c in ('cor', 'cor2'): l[c] = cor_ok(v)
         elif c in ('brilho', 'vel'): l[c] = num(v, 0, 100)
         elif c == 'leds': l[c] = num(v, 1, 126)
@@ -147,7 +146,8 @@ def laco_tela():
                 pronto[i] = (b.getvalue(), z)
             jpg, z = pronto[i]; cores_tela = z; quadro_atual[0] = qs[i] if qs else None
             if t: t.quadro(jpg)
-            parar.wait(max(.004, (1 / FPS if len(qs) > 1 and ligado else .1) - (time.time() - agora)))
+            if len(qs) > 1 and ligado: time.sleep(max(.002, inicio + (int((agora - inicio) * FPS) + 1) / FPS + .001 - time.time()))  # acorda no quadro seguinte
+            else: parar.wait(.1)
         except OSError as e:
             log('tela caiu:', e); estado['tela'] = 'desconectada'
             if t: t.close()
@@ -156,23 +156,10 @@ def laco_tela():
     if t: t.close()
 
 # ---------------------------------------------------------------- luzes
-def matiz(h):
-    h = (h % 1)[:, None] * 6; return np.clip(np.abs((h + np.array([0, 4, 2])) % 6 - 3) - 1, 0, 1) * 255
-def pintar(l, t):
-    n = l['leds']; x = np.arange(n) / n; c, c2 = np.array(rgb(l['cor']), np.float32), np.array(rgb(l['cor2']), np.float32)
-    v = t * (.04 + l['vel'] / 100 * .9); e = l['efeito']
-    if e == 'fixa': a = np.tile(c, (n, 1))
-    elif e == 'respirar': a = np.tile(c * (.06 + .94 * (.5 - .5 * math.cos(v * 4)) ** 1.6), (n, 1))
-    elif e == 'arco': a = matiz(x - v * .6)
-    elif e == 'onda': k = (.5 + .5 * np.sin((x - v) * 2 * np.pi))[:, None]; a = c * k + c2 * (1 - k)
-    elif e == 'meteoro': a = c * np.exp(-((v * 1.2 - x) % 1) * 7)[:, None]
-    elif e == 'tela':
-        p = (np.abs(((x + v * .12) % 1) * 2 - 1)) * 7; i = p.astype(int); f = (p - i)[:, None]; z = cores_tela
-        a = z[i] * (1 - f) + z[np.minimum(i + 1, 7)] * f
-    else: a = np.zeros((n, 3))
-    return (a[::-1] if l['inverter'] else a) * (l['brilho'] / 100)
+vivo = np.zeros((9, 20, 3), np.uint8)  # as cores de agora, para a janela desenhar
+MOSTRA = np.linspace(0, 1, 20)
 def laco_luzes():
-    nol = None; espera = cheio = conf = 0; suave = np.zeros((8, 126, 3), np.float32); briga = False
+    nol = None; espera = cheio = conf = 0; suave = np.zeros((8, 126, 3), np.float32); briga = False; fase = np.zeros(8); antes = time.time()
     while not parar.is_set():
         ini = time.time()
         try:
@@ -186,12 +173,16 @@ def laco_luzes():
                 except OSError: estado['luzes'] = 'desconectada'; espera = ini + 4
             if nol is None or briga: parar.wait(.5); continue
             with trava: ls = copy.deepcopy(cfg['luzes'][:8]); ligado = cfg['ligado']
-            alvo = np.zeros((8, 126, 3), np.float32)
+            alvo = np.zeros((8, 126, 3), np.float32); passo = min(ini - antes, .2); antes = ini
+            juntas = len({(l['efeito'], l['vel']) for l in ls}) == 1
+            for i, l in enumerate(ls): fase[i] += passo * efeitos.ritmo(l['vel'])
+            if juntas: fase[:] = fase[0]
             for i, l in enumerate(ls):
-                if ligado: alvo[i, :l['leds']] = pintar(l, ini)
+                if ligado: alvo[i, :l['leds']] = efeitos.pintar(l, fase[i], cores_tela)
                 if identificar[0] == i and ini < identificar[1]: alvo[i, :l['leds']] = 200 if int(ini * 4) % 2 else 0
                 elif identificar[0] is not None and ini < identificar[1]: alvo[i] = 0
             suave += (alvo - suave) * .45
+            for i, l in enumerate(ls): vivo[i] = np.clip(suave[i, (MOSTRA * (l['leds'] - 1)).astype(int)], 0, 255)
             tudo = ini - cheio > 1
             if tudo: cheio = ini
             nol.enviar(list(np.clip(suave + .5, 0, 255).astype(np.uint8)), tudo)
@@ -209,11 +200,13 @@ def laco_asus():
         with trava: l = dict(cfg['luzes'][8]); lig = cfg['ligado']; m = cfg['tela']['midia']; ac = copy.deepcopy(cfg['acerto'])
         e, c = l['efeito'], rgb(l['cor'])
         if e == 'tela': c = rgb((meta(m) or {}).get('cor', l['cor'])) if m else c
-        if e == 'onda': e = 'arco'
-        if e == 'meteoro': e = 'respirar'
+        jeito = efeitos.LISTA[e][3]
+        if jeito and jeito[0] == '#': c = rgb(jeito)
+        if e != 'apagado': e = jeito if jeito in ('respirar', 'arco') else 'fixa'
         if not lig or e == 'apagado': c = (0, 0, 0); e = 'fixa'
         f = l['brilho'] / 100; q = (e if e in ('respirar', 'arco') else 'fixa', tuple((p, pecas.acertar([x * f for x in c], ac[p]) if e != 'arco' else (min(255, 255 * f * ac[p]['brilho'] / 100), 0, 0)) for p in pecas.PARTES), l['vel'])
-        t = time.time()
+        t = time.time(); z = t * efeitos.ritmo(l['vel'])
+        vivo[8] = np.clip(efeitos.pintar(dict(efeito='ciclo' if q[0] == 'arco' else q[0], cor='#%02x%02x%02x' % tuple(c), cor2='#000000', brilho=l['brilho'], inverter=False), z, cores_tela, 20), 0, 255)
         if q != pedido: pedido = q; quando = t; falhas = 0
         if feito is not None and t - visto > 8:
             visto = t
@@ -264,6 +257,24 @@ class Web(BaseHTTPRequestHandler):
     def responder(s, corpo, tipo='application/json', cod=200, cache='no-store'):
         if not isinstance(corpo, bytes): corpo = json.dumps(corpo, ensure_ascii=False).encode()
         s.send_response(cod); s.send_header('Content-Type', tipo); s.send_header('Content-Length', str(len(corpo))); s.send_header('Cache-Control', cache); s.end_headers(); s.wfile.write(corpo)
+    def fluxo(s, tipo):
+        s.close_connection = True; s.send_response(200); s.send_header('Content-Type', tipo); s.send_header('Cache-Control', 'no-store'); s.send_header('Connection', 'close'); s.end_headers()
+    def video(s):
+        """a mesma imagem que vai para a tela, quadro a quadro, sem converter de novo"""
+        s.fluxo('multipart/x-mixed-replace; boundary=q'); s.wfile.write(b'--q\r\n'); ultimo = None; quando = 0
+        try:
+            while not parar.is_set():
+                q = quadro_atual[0]
+                if q is not None and (q is not ultimo or time.time() - quando > 2):
+                    s.wfile.write(b'Content-Type: image/jpeg\r\nContent-Length: %d\r\n\r\n' % len(q) + q + b'\r\n--q\r\n'); ultimo = q; quando = time.time()
+                time.sleep(.012)
+        except OSError: pass
+    def vivo(s):
+        s.fluxo('text/event-stream')
+        try:
+            while not parar.is_set():
+                s.wfile.write(b'data: ' + (vivo.tobytes() + np.clip(cores_tela, 0, 255).astype(np.uint8).tobytes()).hex().encode() + b'\n\n'); time.sleep(.05)
+        except OSError: pass
     def do_GET(s):
         if not s.ok_host(): return s.responder({'erro': 'negado'}, cod=403)
         u = s.path.split('?')[0]
@@ -273,10 +284,14 @@ class Web(BaseHTTPRequestHandler):
             if u == '/api/estado':
                 with trava: c = copy.deepcopy(cfg)
                 visuais = [p for p in c['perfis'].values()]; c['perfis'] = [dict(nome=n, midia=p['tela']['midia'], cor=p['luzes'][0]['cor']) for n, p in c['perfis'].items()]
-                return s.responder(dict(cfg=c, pecas=estado, midias=lista(), inicio=inicia(), visuais=visuais, r5=os.path.isdir(R5), zonas=['#%02x%02x%02x' % tuple(int(v) for v in np.clip(z, 0, 255)) for z in cores_tela]))
-            if u == '/api/quadro' and quadro_atual[0]: return s.responder(quadro_atual[0], 'image/jpeg')
+                return s.responder(dict(cfg=c, pecas=estado, midias=lista(), inicio=inicia(), visuais=visuais, r5=os.path.isdir(R5), efeitos=[dict(id=k, nome=v[0], grupo=v[1], cores=v[2], asus=bool(v[3])) for k, v in efeitos.LISTA.items()], padrao=efeitos.VISIVEIS, versao=os.path.getmtime(os.path.join(AQUI, 'web', 'index.html'))))
+            if u == '/api/video': return s.video()
+            if u == '/api/vivo': return s.vivo()
+            if u == '/api/amostras':
+                q = urllib.parse.parse_qs(s.path.partition('?')[2]); a = efeitos.amostras(cor_ok('#' + q['a'][0]), cor_ok('#' + q['b'][0]), cores_tela)
+                Image.fromarray(a).save(b := io.BytesIO(), 'PNG', compress_level=1); return s.responder(b.getvalue(), 'image/png')
             if u.startswith('/api/capa/'): return s.responder(open(os.path.join(pasta(u[10:]), 'capa.jpg'), 'rb').read(), 'image/jpeg', cache='max-age=86400')
-        except (OSError, ValueError): pass
+        except (OSError, ValueError, KeyError): pass
         s.responder({'erro': 'não achei'}, cod=404)
     def do_POST(s):
         n = int(s.headers.get('Content-Length') or 0)
@@ -303,6 +318,7 @@ class Web(BaseHTTPRequestHandler):
                 elif u == '/api/tela': mudar_tela(d)
                 elif u == '/api/ligado': cfg['ligado'] = bool(d['v'])
                 elif u == '/api/identificar': identificar[:] = [num(d['i'], 0, 7), time.time() + 3]
+                elif u == '/api/efeitos': cfg['efeitos'] = [e for e in efeitos.LISTA if e in d['v']]
                 elif u == '/api/salvar': cfg['salvo'] = foto()
                 elif u == '/api/salvo/usar': aplicar()
                 elif u == '/api/perfil/salvar':

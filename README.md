@@ -12,7 +12,8 @@ Um programa só para as luzes e a tela do PC, no lugar de três:
 
 ## O que faz
 
-- Cor fixa, respirar, arco-íris, onda, meteoro e "cores da tela", em todas as luzes ou em cada saída.
+- 43 efeitos de luz (básicos, movimento, arco-íris e climas), em todas as luzes ou em cada saída. Você escolhe quais aparecem na tela.
+- Roda de cores, amostras animadas de cada efeito e prévia ao vivo da tela e das luzes.
 - Foto, GIF ou vídeo de até 60 segundos na tela do water cooler, com brilho e rotação.
 - "Acertar a cor": compensa a diferença dos LEDs da memória, da placa e da fita.
 - Salvar, "Meu visual" e perfis com nome.
@@ -36,6 +37,7 @@ pythonw painel.py
 ## Arquivos
 
 - `painel.py`: programa principal, efeitos, mídia, perfis e a janela em `127.0.0.1:47815`.
+- `efeitos.py`: os efeitos de luz.
 - `pecas.py`: conversa com a controladora, a tela e a ASUS.
 - `bandeja.py`: ícone perto do relógio.
 - `janela.py`: põe o ícone do Trilume na janela.
