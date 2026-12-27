@@ -5,7 +5,7 @@ import colorsys, copy, ctypes, io, json, math, re, shutil, subprocess, sys, thre
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import numpy as np
 from PIL import Image, ImageEnhance
-import pecas
+import janela, pecas
 AQUI = pecas.AQUI; DADOS = os.path.join(AQUI, 'dados'); MIDIA = os.path.join(DADOS, 'midia'); CFG = os.path.join(DADOS, 'config.json')
 PORTA = 47815; LADO = 480; FPS = 24; MAX_S = 60
 os.makedirs(MIDIA, exist_ok=True)
@@ -318,6 +318,7 @@ class Web(BaseHTTPRequestHandler):
                 elif u == '/api/inicio': por_inicio(d['v'])
                 elif u == '/api/r5ync':
                     if not estado['importando']: threading.Thread(target=trazer_r5, daemon=True).start()
+                elif u == '/api/abrir': abrir()
                 elif u == '/api/sair': threading.Timer(.3, encerrar).start()
                 else: return s.responder({'erro': 'não achei'}, cod=404)
                 sujo[0] = 1
@@ -325,10 +326,15 @@ class Web(BaseHTTPRequestHandler):
         except (ValueError, KeyError, TypeError, IndexError, OSError) as e:
             log(u, repr(e)); s.close_connection = True; s.responder({'erro': str(e) if isinstance(e, ValueError) else 'não deu certo'}, cod=400)
 
+def vestir():
+    try: janela.vestir(os.path.join(AQUI, 'web', 'trilume.ico'), f'"{PYW}" "{os.path.join(AQUI, "painel.py")}"')
+    except Exception as e: log('icone da janela', repr(e))
 def abrir():
     edge = next((p for p in (os.path.join(os.environ.get(v, ''), 'Microsoft', 'Edge', 'Application', 'msedge.exe') for v in ('ProgramFiles(x86)', 'ProgramFiles')) if os.path.exists(p)), None)
     url = f'http://127.0.0.1:{PORTA}/'
-    if edge: subprocess.Popen([edge, '--app=' + url, '--window-size=1180,800', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--inprivate', '--user-data-dir=' + os.path.join(DADOS, 'janela')])
+    if edge:
+        subprocess.Popen([edge, '--app=' + url, '--window-size=1180,800', '--no-first-run', '--no-default-browser-check', '--disable-extensions', '--disable-sync', '--inprivate', '--user-data-dir=' + os.path.join(DADOS, 'janela')])
+        threading.Thread(target=vestir, daemon=True).start()
     else: os.startfile(url)
 bandeja = None
 def encerrar():
@@ -339,7 +345,10 @@ def principal():
     global bandeja
     class Srv(ThreadingHTTPServer): allow_reuse_address = False; daemon_threads = True
     try: srv = Srv(('127.0.0.1', PORTA), Web)
-    except OSError: abrir(); return
+    except OSError:
+        # ja esta aberto: pede para ele mostrar a janela
+        import urllib.request
+        urllib.request.urlopen(urllib.request.Request(f'http://127.0.0.1:{PORTA}/api/abrir', b'{}', {'X-Painel': '1'}), timeout=5); return
     ctypes.windll.kernel32.SetPriorityClass(ctypes.c_void_p(-1), 0x4000)
     log('abriu'); fios = [threading.Thread(target=f, daemon=True) for f in (srv.serve_forever, laco_tela, laco_luzes, laco_asus)]
     for f in fios: f.start()
@@ -349,7 +358,10 @@ def principal():
                 try: salvar()
                 except OSError as e: log('salvar', e)
     threading.Thread(target=gravador, daemon=True).start()
+    try: janela.menu_iniciar(os.path.join(AQUI, 'web', 'trilume.ico'), PYW, f'"{os.path.join(AQUI, "painel.py")}"', AQUI)
+    except Exception as e: log('menu iniciar', repr(e))
     if '--inicio' not in sys.argv and '--sem-janela' not in sys.argv: abrir()
+    else: threading.Thread(target=vestir, daemon=True).start()  # janela que ficou aberta de antes
     from bandeja import Bandeja
     def menu():
         with trava: return [('Abrir Trilume', abrir), None] + ([('Meu visual', aplicar)] if cfg['salvo'] else []) + [(n, lambda n=n: aplicar(n)) for n in cfg['perfis']] + ([None] if cfg['perfis'] or cfg['salvo'] else []) + \

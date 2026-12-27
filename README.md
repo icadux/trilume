@@ -38,6 +38,7 @@ pythonw painel.py
 - `painel.py`: programa principal, efeitos, mídia, perfis e a janela em `127.0.0.1:47815`.
 - `pecas.py`: conversa com a controladora, a tela e a ASUS.
 - `bandeja.py`: ícone perto do relógio.
+- `janela.py`: põe o ícone do Trilume na janela.
 - `asus.ps1`: entrega o roteiro de luz ao serviço da ASUS.
 - `modelo-asus.xml`: lista das peças ASUS deste PC. Em outro PC, troque pelo `LastScript.xml` de lá.
 - `web/`: a janela e o ícone (`icone.py` desenha o ícone).
